@@ -29,14 +29,13 @@
 
 </div>
 
-> **本仓库版本说明**
->
->
-> 1. **LLM 换成 DeepSeek 官方 API**（`deepseek-flash` / `deepseek-v4-pro`），不再依赖硅基流动的代理；
-> 2. **ASR 与 Embedding 支持阿里云百炼**（`qwen3-asr-flash` / `text-embedding-v4`），
-> 3. **支持纯音频上传**（mp3 / wav / m4a …），自动跳过抽帧与 OCR，只走 ASR，其余链路完全复用。
->
-> 另附一份可复现的基准测量（28 次跑批 + 3 项质量实测）：见 [docs/benchmark](docs/benchmark/README.md)。
+**项目来源**　ViewAI 基于 [Xiaoc7r/DOVideo-AI](https://github.com/Xiaoc7r/DOVideo-AI) 迭代，沿用原项目的长视频分析架构。
+
+**我的改动（xiangyuhe0217-cyber）**
+
+- 将默认 LLM 切换到 DeepSeek 官方 API，并记录基准测量。提供 28 次跑批、3 项质量实测及原始记录。[提交](https://github.com/zhzo-yi/ViewAI/commit/843b92b) · [基准与复现步骤](docs/benchmark/README.md)
+- 新增阿里云百炼 ASR 和 Embedding 适配，支持与原有提供商独立切换。[提交](https://github.com/zhzo-yi/ViewAI/commit/cbbfa33)
+- 支持纯音频上传，跳过抽帧和 OCR，复用后续的语音分析和追问流程。[提交](https://github.com/zhzo-yi/ViewAI/commit/adc6582)
 
 ## 项目预览
 
