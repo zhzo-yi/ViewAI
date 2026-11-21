@@ -1,0 +1,60 @@
+[
+  {
+    "id": "incident", "description": "服务告警处置口播，穿插静音告警参数板", "duration": 342,
+    "speech": [
+      [5, "本次演练模拟订单系统的延迟告警。请先确认影响的是订单查询。"],
+      [31, "告警触发后，第一步是冻结发布，保留当时的错误日志。"],
+      [62, "排查时先检查数据库的连接池，再查看应用服务器。"],
+      [109, "确认异常版本后，使用上一个稳定版本回滚，禁止继续扩容。"],
+      [159, "回滚以后，观察订单查询是否恢复。错误率恢复后也不能马上恢复发布。"],
+      [206, "恢复发布前必须连续观察二十分钟，确认查询延迟保持稳定。"],
+      [258, "演练由值班负责人确认结束，确认后才可以恢复发布。"],
+      [301, "结尾要把时间线与回滚记录归档，交给下一班值守。"]
+    ],
+    "frames": [[82, "ALERT CODE Q7"], [92, "INCIDENT NOTES"], [227, "OWNER TEAM ORION"], [239, "RECOVERY STATUS"]],
+    "questions": [
+      {"id":"I1","kind":"fact","question":"延迟告警影响的是哪项订单操作？","requires":["speech:5"],"answers":[["订单查询","查询订单"]]},
+      {"id":"I2","kind":"cross","question":"告警后的第一步是什么，恢复发布前又要连续观察多久？","requires":["speech:31","speech:206"],"answers":[["冻结发布","暂停发布"],["20","二十"]]},
+      {"id":"I3","kind":"ocr","question":"静音告警卡片上的 ALERT CODE 是什么？","requires":["frame:82"],"answers":[["Q7"]]},
+      {"id":"I4","kind":"cross","question":"异常版本要怎样处理，结尾哪两项材料需要归档？","requires":["speech:109","speech:301"],"answers":[["回滚"],["时间线"],["回滚记录"]]}
+    ]
+  },
+  {
+    "id": "inventory", "description": "密集的仓库入库教程，后段提供独立静音表", "duration": 188,
+    "speech": [
+      [3, "入库时先扫码，扫码失败的货箱搬到人工复核区。"],
+      [14, "扫码通过以后，要检查外包装。破损箱必须重新包装。"],
+      [26, "重新包装后贴上蓝色标签，再录入新的货箱编号。"],
+      [38, "冷藏商品单独核对温度。正常货物送往普通货架。"],
+      [52, "任何重复编号都要暂停入库，并核对系统里的订单。"],
+      [78, "纸质记录应在当天交给库房主管，再由主管签名。"],
+      [136, "完成签名后，由当班人员锁定当天清单。"],
+      [167, "对账结束后，导出入库差异明细，保留原始扫码记录。"]
+    ],
+    "frames": [[93, "COLD RACK R12"], [108, "RETURN BAY R18"], [123, "STORAGE MAP"], [154, "DAILY CHECKLIST"]],
+    "questions": [
+      {"id":"W1","kind":"fact","question":"扫码失败的货箱要搬到哪里？","requires":["speech:3"],"answers":[["人工复核区"]]},
+      {"id":"W2","kind":"cross","question":"重新包装后贴什么颜色的标签，完成签名后又要做什么？","requires":["speech:26","speech:136"],"answers":[["蓝色","蓝标签"],["锁定","锁住"],["清单"]]},
+      {"id":"W3","kind":"ocr","question":"静音货架表上的冷藏货架 COLD RACK 编号是什么？","requires":["frame:93"],"answers":[["R12"]]},
+      {"id":"W4","kind":"ocr","question":"静音货架表上的退货区 RETURN BAY 编号是什么？","requires":["frame:108"],"answers":[["R18"]]}
+    ]
+  },
+  {
+    "id": "quality", "description": "有长停顿的质检演示，含相邻画面和多步编号核对", "duration": 254,
+    "speech": [
+      [9, "质检开始前，校准电子秤，把读数归零。"],
+      [47, "每批抽查八件样品，先记录样品编号，再记录重量。"],
+      [91, "发现不合格样品时，把样品放进红色周转盒。"],
+      [148, "复测合格之后，在系统里选择解除隔离，然后放回正常货架。"],
+      [189, "复测仍不合格时，由组长登记批次，送到退货区。"],
+      [230, "交班前要提交称重记录和复测单，由下一班核对。"]
+    ],
+    "frames": [[67, "SCALE ID S42"], [81, "WEIGHT RECORD"], [118, "REPORT TEMPLATE T9"], [132, "INSPECTION CHECK"], [210, "BATCH LABEL B31"], [224, "SHIFT CHECK"]],
+    "questions": [
+      {"id":"Q1","kind":"fact","question":"每批抽查多少件样品？","requires":["speech:47"],"answers":[["8","八"]]},
+      {"id":"Q2","kind":"cross","question":"质检发现不合格样品放在哪里，复测仍不合格时最后送往哪里？","requires":["speech:91","speech:189"],"answers":[["红色","红"],["周转盒"],["退货区"]]},
+      {"id":"Q3","kind":"ocr","question":"静音模板卡片上的 REPORT TEMPLATE 编号是什么？","requires":["frame:118"],"answers":[["T9"]]},
+      {"id":"Q4","kind":"mixed","question":"质检开始前需要怎样处理电子秤的读数？静音画面上的 SCALE ID 又是什么？","requires":["speech:9","frame:67"],"answers":[["归零","清零","调零"],["S42"]]}
+    ]
+  }
+]

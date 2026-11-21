@@ -1,0 +1,1804 @@
+[ {
+  "media" : "incident",
+  "span" : 30,
+  "question" : "I1",
+  "kind" : "fact",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 620,
+  "answer" : {
+    "title" : "延迟告警影响的订单操作分析",
+    "conclusions" : [ "延迟告警影响的是订单查询。", "告警触发后，第一步是冻结发布，保留当时的错误日志。", "回滚以后，观察订单查询是否恢复。错误率恢复后也不能马上恢复发布。" ],
+    "evidence" : [ {
+      "timestampMs" : 4580,
+      "source" : "ASR",
+      "content" : "本次演练模拟订单系统的延迟告警，请先确认影响的是订单查询。",
+      "claim" : "延迟告警影响的是订单查询。",
+      "evidenceId" : "asr-0",
+      "endMs" : 13020
+    }, {
+      "timestampMs" : 30600,
+      "source" : "ASR",
+      "content" : "告警触发后，第一步是冻结发布，保留当时的错误日志。",
+      "claim" : "告警触发后，第一步是冻结发布，保留当时的错误日志。",
+      "evidenceId" : "asr-1",
+      "endMs" : 37480
+    }, {
+      "timestampMs" : 158540,
+      "source" : "ASR",
+      "content" : "回滚以后，观察订单查询是否恢复。错误率恢复后也不能马上恢复发布。",
+      "claim" : "回滚以后，观察订单查询是否恢复。错误率恢复后也不能马上恢复发布。",
+      "evidenceId" : "asr-4",
+      "endMs" : 167540
+    } ],
+    "suggestions" : [ "先按演练要求确认延迟告警对订单查询的影响范围。", "告警触发后先冻结发布，并保留当时的错误日志。", "回滚后持续观察订单查询恢复情况，错误率恢复后也不要立即恢复发布。" ],
+    "sections" : [ {
+      "key" : "direct_answer",
+      "title" : "直接回答",
+      "items" : [ "延迟告警影响的是订单查询。" ]
+    }, {
+      "key" : "response_steps",
+      "title" : "处置步骤",
+      "items" : [ "先确认影响的是订单查询。", "告警触发后第一步是冻结发布，保留当时的错误日志。", "回滚以后观察订单查询是否恢复；错误率恢复后也不能马上恢复发布。" ]
+    }, {
+      "key" : "evidence_note",
+      "title" : "证据说明",
+      "items" : [ "ASR 片段 asr-0（4580ms）明确要求先确认影响的是订单查询。", "ASR 片段 asr-1（30600ms）说明告警触发后先冻结发布并保留错误日志。", "ASR 片段 asr-4（158540ms）说明回滚后观察订单查询恢复，且错误率恢复后也不能马上恢复发布。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "incident",
+  "span" : 30,
+  "question" : "I2",
+  "kind" : "cross",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 747,
+  "answer" : {
+    "title" : "告警处置与恢复发布观察要求",
+    "conclusions" : [ "告警后的第一步是冻结发布，并保留当时的错误日志。", "恢复发布前必须连续观察二十分钟，确认查询延迟保持稳定。", "恢复发布前还需由值班负责人确认演练结束。" ],
+    "evidence" : [ {
+      "timestampMs" : 30600,
+      "source" : "ASR",
+      "content" : "告警触发后，第一步是冻结发布，保留当时的错误日志。",
+      "claim" : "告警后的第一步是冻结发布，并保留当时的错误日志。",
+      "evidenceId" : "asr-1",
+      "endMs" : 37480
+    }, {
+      "timestampMs" : 205540,
+      "source" : "ASR",
+      "content" : "恢复发布前必须连续观察二十分钟，确认查询延迟保持稳定。",
+      "claim" : "恢复发布前必须连续观察二十分钟，确认查询延迟保持稳定。",
+      "evidenceId" : "asr-5",
+      "endMs" : 213120
+    }, {
+      "timestampMs" : 257660,
+      "source" : "ASR",
+      "content" : "演练由值班负责人确认结束，确认后才可以恢复发布。",
+      "claim" : "恢复发布前还需由值班负责人确认演练结束。",
+      "evidenceId" : "asr-6",
+      "endMs" : 264240
+    } ],
+    "suggestions" : [ "告警触发后立即冻结发布并留存错误日志，再按排障流程处理。", "恢复发布前持续观察二十分钟查询延迟，确认稳定后再执行恢复。", "恢复发布前由值班负责人确认演练结束，避免提前恢复。" ],
+    "sections" : [ {
+      "key" : "direct_answer",
+      "title" : "直接回答",
+      "items" : [ "告警后的第一步：冻结发布，并保留当时的错误日志。", "恢复发布前的观察时长：连续观察二十分钟，并确认查询延迟保持稳定。", "恢复发布前还需值班负责人确认演练结束。" ]
+    }, {
+      "key" : "evidence_summary",
+      "title" : "证据摘要",
+      "items" : [ "ASR 片段（30600ms）明确第一步是冻结发布并保留错误日志。", "ASR 片段（205540ms）明确恢复发布前连续观察二十分钟并确认查询延迟稳定。", "ASR 片段（257660ms）明确恢复发布前需由值班负责人确认演练结束。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "incident",
+  "span" : 30,
+  "question" : "I3",
+  "kind" : "ocr",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 612,
+  "answer" : {
+    "title" : "静音告警卡片 ALERT CODE 识别",
+    "conclusions" : [ "静音告警卡片上可确认的 ALERT CODE 是 Q7。", "告警触发后的第一步是冻结发布，并保留当时的错误日志。", "演练结束时，需要由值班负责人确认结束后，才可以恢复发布。" ],
+    "evidence" : [ {
+      "timestampMs" : 82000,
+      "source" : "OCR",
+      "content" : "ALERT CODE Q7",
+      "claim" : "静音告警卡片上可确认的 ALERT CODE 是 Q7。",
+      "evidenceId" : "ocr-82",
+      "endMs" : null
+    }, {
+      "timestampMs" : 30600,
+      "source" : "ASR",
+      "content" : "告警触发后，第一步是冻结发布，保留当时的错误日志。",
+      "claim" : "告警触发后的第一步是冻结发布，并保留当时的错误日志。",
+      "evidenceId" : "asr-1",
+      "endMs" : 37480
+    }, {
+      "timestampMs" : 257660,
+      "source" : "ASR",
+      "content" : "演练由值班负责人确认结束，确认后才可以恢复发布。",
+      "claim" : "演练结束时，需要由值班负责人确认结束后，才可以恢复发布。",
+      "evidenceId" : "asr-6",
+      "endMs" : 264240
+    } ],
+    "suggestions" : [ "将 Q7 作为该告警的编码记录到事件工单或值班记录中。", "处置时先冻结发布并保留错误日志；恢复发布前，由值班负责人确认演练结束。", "如需确认该编码与“静音”状态的对应关系，应回看该卡片所在帧或告警系统原始记录。" ],
+    "sections" : [ {
+      "key" : "alert_code",
+      "title" : "告警编码",
+      "items" : [ "OCR 识别到 ALERT CODE Q7。" ]
+    }, {
+      "key" : "incident_response",
+      "title" : "处置相关信息",
+      "items" : [ "告警触发后，第一步是冻结发布并保留当时的错误日志。", "演练由值班负责人确认结束后，才可以恢复发布。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "incident",
+  "span" : 30,
+  "question" : "I4",
+  "kind" : "cross",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 752,
+  "answer" : {
+    "title" : "异常版本处置与结尾归档要求",
+    "conclusions" : [ "确认异常版本后，使用上一个稳定版本回滚，禁止继续扩容。", "回滚以后，观察订单查询是否恢复。错误率恢复后也不能马上恢复发布。", "结尾要把时间线与回滚记录归档，交给下一班值守。" ],
+    "evidence" : [ {
+      "timestampMs" : 108600,
+      "source" : "ASR",
+      "content" : "确认异常版本后，使用上一个稳定版本回滚，禁止继续扩容。",
+      "claim" : "确认异常版本后，使用上一个稳定版本回滚，禁止继续扩容。",
+      "evidenceId" : "asr-3",
+      "endMs" : 116180
+    }, {
+      "timestampMs" : 158540,
+      "source" : "ASR",
+      "content" : "回滚以后，观察订单查询是否恢复。错误率恢复后也不能马上恢复发布。",
+      "claim" : "回滚以后，观察订单查询是否恢复。错误率恢复后也不能马上恢复发布。",
+      "evidenceId" : "asr-4",
+      "endMs" : 167540
+    }, {
+      "timestampMs" : 300620,
+      "source" : "ASR",
+      "content" : "结尾要把时间线与回滚记录归档，交给下一班值守。",
+      "claim" : "结尾要把时间线与回滚记录归档，交给下一班值守。",
+      "evidenceId" : "asr-7",
+      "endMs" : 307100
+    } ],
+    "suggestions" : [ "确认异常版本后，立即用上一个稳定版本回滚，并停止继续扩容。", "回滚后先观察订单查询是否恢复；即使错误率恢复，也不要马上恢复发布。", "结尾归档时间线与回滚记录两项材料，并交给下一班值守。" ],
+    "sections" : [ {
+      "key" : "abnormal_version_handling",
+      "title" : "异常版本处理",
+      "items" : [ "确认异常版本后，使用上一个稳定版本回滚。", "禁止继续扩容。", "回滚后观察订单查询是否恢复；错误率恢复后也不能马上恢复发布。" ]
+    }, {
+      "key" : "end_archive_materials",
+      "title" : "结尾归档材料",
+      "items" : [ "时间线", "回滚记录", "归档后交给下一班值守。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "incident",
+  "span" : 60,
+  "question" : "I1",
+  "kind" : "fact",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 1010,
+  "answer" : {
+    "title" : "延迟告警影响的订单操作",
+    "conclusions" : [ "延迟告警影响的是订单查询。" ],
+    "evidence" : [ {
+      "timestampMs" : 4580,
+      "source" : "ASR",
+      "content" : "本次演练模拟订单系统的延迟告警，请先确认影响的是订单查询。",
+      "claim" : "延迟告警影响的是订单查询。",
+      "evidenceId" : "asr-0",
+      "endMs" : 13020
+    } ],
+    "suggestions" : [ "先确认订单查询为受延迟告警影响的订单操作。", "后续处置按演练步骤执行。" ],
+    "sections" : [ {
+      "key" : "impacted_order_operation",
+      "title" : "受影响的订单操作",
+      "items" : [ "延迟告警影响的是订单查询。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "incident",
+  "span" : 60,
+  "question" : "I2",
+  "kind" : "cross",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 1143,
+  "answer" : {
+    "title" : "告警处置与恢复发布观察要求",
+    "conclusions" : [ "告警触发后的第一步是冻结发布，并保留当时的错误日志。", "恢复发布前必须连续观察二十分钟，并确认查询延迟保持稳定。" ],
+    "evidence" : [ {
+      "timestampMs" : 30600,
+      "source" : "ASR",
+      "content" : "告警触发后，第一步是冻结发布，保留当时的错误日志。",
+      "claim" : "告警触发后的第一步是冻结发布，并保留当时的错误日志。",
+      "evidenceId" : "asr-1",
+      "endMs" : 37480
+    }, {
+      "timestampMs" : 205540,
+      "source" : "ASR",
+      "content" : "恢复发布前必须连续观察二十分钟，确认查询延迟保持稳定。",
+      "claim" : "恢复发布前必须连续观察二十分钟，并确认查询延迟保持稳定。",
+      "evidenceId" : "asr-5",
+      "endMs" : 213120
+    } ],
+    "suggestions" : [ "将“冻结发布并保留错误日志”写入告警后的首选处置清单。", "在恢复发布门槛中明确要求连续观察二十分钟，并记录查询延迟是否稳定。" ],
+    "sections" : [ {
+      "key" : "first_step_after_alert",
+      "title" : "告警后的第一步",
+      "items" : [ "冻结发布。", "保留当时的错误日志。" ]
+    }, {
+      "key" : "observation_before_resuming_release",
+      "title" : "恢复发布前的观察要求",
+      "items" : [ "必须连续观察二十分钟。", "确认查询延迟保持稳定。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "incident",
+  "span" : 60,
+  "question" : "I3",
+  "kind" : "ocr",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 869,
+  "answer" : {
+    "title" : "静音告警卡片 ALERT CODE 查询结果",
+    "conclusions" : [ "ALERT CODE 为 Q7。" ],
+    "evidence" : [ {
+      "timestampMs" : 82000,
+      "source" : "OCR",
+      "content" : "ALERT CODE Q7",
+      "claim" : "ALERT CODE 为 Q7。",
+      "evidenceId" : "ocr-82",
+      "endMs" : null
+    } ],
+    "suggestions" : [ "建议记录该告警代码 Q7，并在后续处置中保持与告警记录一致。" ],
+    "sections" : [ {
+      "key" : "answer",
+      "title" : "查询结果",
+      "items" : [ "ALERT CODE 为 Q7。" ]
+    }, {
+      "key" : "evidence_summary",
+      "title" : "证据说明",
+      "items" : [ "OCR 在 82000ms 开始的片段中识别到“ALERT CODE Q7”。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "incident",
+  "span" : 60,
+  "question" : "I4",
+  "kind" : "cross",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 1139,
+  "answer" : {
+    "title" : "异常版本处置与归档材料",
+    "conclusions" : [ "确认异常版本后，使用上一个稳定版本回滚，禁止继续扩容。", "结尾需要归档时间线与回滚记录两项材料，并交给下一班值守。" ],
+    "evidence" : [ {
+      "timestampMs" : 108600,
+      "source" : "ASR",
+      "content" : "确认异常版本后，使用上一个稳定版本回滚，禁止继续扩容。",
+      "claim" : "确认异常版本后，使用上一个稳定版本回滚，禁止继续扩容。",
+      "evidenceId" : "asr-3",
+      "endMs" : 116180
+    }, {
+      "timestampMs" : 300620,
+      "source" : "ASR",
+      "content" : "结尾要把时间线与回滚记录归档，交给下一班值守。",
+      "claim" : "结尾需要归档时间线与回滚记录两项材料，并交给下一班值守。",
+      "evidenceId" : "asr-7",
+      "endMs" : 307100
+    } ],
+    "suggestions" : [ "确认异常版本后按记录执行回滚，并停止继续扩容。", "结尾归档时核对时间线和回滚记录，完成下一班值守交接。" ],
+    "sections" : [ {
+      "key" : "abnormal_version_handling",
+      "title" : "异常版本处理",
+      "items" : [ "确认异常版本后，使用上一个稳定版本回滚。", "禁止继续扩容。" ]
+    }, {
+      "key" : "archive_materials",
+      "title" : "结尾归档材料",
+      "items" : [ "归档时间线。", "归档回滚记录。", "归档后交给下一班值守。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "incident",
+  "span" : 120,
+  "question" : "I1",
+  "kind" : "fact",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 1391,
+  "answer" : {
+    "title" : "延迟告警影响订单查询",
+    "conclusions" : [ "延迟告警影响的是订单查询。" ],
+    "evidence" : [ {
+      "timestampMs" : 4580,
+      "source" : "ASR",
+      "content" : "本次演练模拟订单系统的延迟告警，请先确认影响的是订单查询。",
+      "claim" : "延迟告警影响的是订单查询。",
+      "evidenceId" : "asr-0",
+      "endMs" : 13020
+    } ],
+    "suggestions" : [ "直接以“订单查询”回答，并引用演练开场片段作为依据。", "如需展开处置流程，可基于视频补充冻结发布、保留错误日志、回滚稳定版本及恢复前连续观察二十分钟等要点。" ],
+    "sections" : [ {
+      "key" : "answer",
+      "title" : "直接回答",
+      "items" : [ "延迟告警影响的是订单查询。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "incident",
+  "span" : 120,
+  "question" : "I2",
+  "kind" : "cross",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 1401,
+  "answer" : {
+    "title" : "告警处置与恢复发布观察要求",
+    "conclusions" : [ "告警触发后的第一步是冻结发布，并保留当时的错误日志。", "恢复发布前必须连续观察二十分钟，确认查询延迟保持稳定。" ],
+    "evidence" : [ {
+      "timestampMs" : 30600,
+      "source" : "ASR",
+      "content" : "告警触发后，第一步是冻结发布，保留当时的错误日志。",
+      "claim" : "告警触发后的第一步是冻结发布，并保留当时的错误日志。",
+      "evidenceId" : "asr-1",
+      "endMs" : 37480
+    }, {
+      "timestampMs" : 205540,
+      "source" : "ASR",
+      "content" : "恢复发布前必须连续观察二十分钟，确认查询延迟保持稳定。",
+      "claim" : "恢复发布前必须连续观察二十分钟，确认查询延迟保持稳定。",
+      "evidenceId" : "asr-5",
+      "endMs" : 213120
+    } ],
+    "suggestions" : [ "告警触发后立即冻结发布，并保留当时的错误日志。", "确认异常版本后，使用上一个稳定版本回滚；回滚后观察订单查询是否恢复。", "错误率恢复后不要立即恢复发布；需连续观察二十分钟，确认查询延迟稳定。", "演练由值班负责人确认结束后，再恢复发布。", "将时间线与回滚记录归档，并交给下一班值守。" ],
+    "sections" : [ {
+      "key" : "first_step",
+      "title" : "告警后的第一步",
+      "items" : [ "冻结发布，并保留当时的错误日志。" ]
+    }, {
+      "key" : "observation_window",
+      "title" : "恢复发布前的观察时长",
+      "items" : [ "必须连续观察二十分钟，并确认查询延迟保持稳定。" ]
+    }, {
+      "key" : "release_condition",
+      "title" : "恢复发布的条件",
+      "items" : [ "错误率恢复后不能马上恢复发布；需连续观察二十分钟，确认查询延迟稳定。", "演练由值班负责人确认结束后，才可以恢复发布。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "incident",
+  "span" : 120,
+  "question" : "I3",
+  "kind" : "ocr",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 1391,
+  "answer" : {
+    "title" : "静音告警卡片 ALERT CODE 核验",
+    "conclusions" : [ "静音告警卡片上的 ALERT CODE 是 Q7。" ],
+    "evidence" : [ {
+      "timestampMs" : 82000,
+      "source" : "OCR",
+      "content" : "ALERT CODE Q7",
+      "claim" : "静音告警卡片上的 ALERT CODE 是 Q7。",
+      "evidenceId" : "ocr-82",
+      "endMs" : null
+    } ],
+    "suggestions" : [ "如需进一步处置，可在告警系统中按 ALERT CODE Q7 核对对应告警详情。" ],
+    "sections" : [ {
+      "key" : "alert_code",
+      "title" : "告警码",
+      "items" : [ "ALERT CODE：Q7" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "incident",
+  "span" : 120,
+  "question" : "I4",
+  "kind" : "cross",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 1398,
+  "answer" : {
+    "title" : "异常版本处置与结尾归档要点",
+    "conclusions" : [ "确认异常版本后，使用上一个稳定版本回滚，禁止继续扩容。", "回滚以后，观察订单查询是否恢复。错误率恢复后也不能马上恢复发布。", "恢复发布前必须连续观察二十分钟，确认查询延迟保持稳定。", "演练由值班负责人确认结束，确认后才可以恢复发布。", "结尾要把时间线与回滚记录归档，交给下一班值守。" ],
+    "evidence" : [ {
+      "timestampMs" : 108600,
+      "source" : "ASR",
+      "content" : "确认异常版本后，使用上一个稳定版本回滚，禁止继续扩容。",
+      "claim" : "确认异常版本后，使用上一个稳定版本回滚，禁止继续扩容。",
+      "evidenceId" : "asr-3",
+      "endMs" : 116180
+    }, {
+      "timestampMs" : 158540,
+      "source" : "ASR",
+      "content" : "回滚以后，观察订单查询是否恢复。错误率恢复后也不能马上恢复发布。",
+      "claim" : "回滚以后，观察订单查询是否恢复。错误率恢复后也不能马上恢复发布。",
+      "evidenceId" : "asr-4",
+      "endMs" : 167540
+    }, {
+      "timestampMs" : 205540,
+      "source" : "ASR",
+      "content" : "恢复发布前必须连续观察二十分钟，确认查询延迟保持稳定。",
+      "claim" : "恢复发布前必须连续观察二十分钟，确认查询延迟保持稳定。",
+      "evidenceId" : "asr-5",
+      "endMs" : 213120
+    }, {
+      "timestampMs" : 257660,
+      "source" : "ASR",
+      "content" : "演练由值班负责人确认结束，确认后才可以恢复发布。",
+      "claim" : "演练由值班负责人确认结束，确认后才可以恢复发布。",
+      "evidenceId" : "asr-6",
+      "endMs" : 264240
+    }, {
+      "timestampMs" : 300620,
+      "source" : "ASR",
+      "content" : "结尾要把时间线与回滚记录归档，交给下一班值守。",
+      "claim" : "结尾要把时间线与回滚记录归档，交给下一班值守。",
+      "evidenceId" : "asr-7",
+      "endMs" : 307100
+    } ],
+    "suggestions" : [ "确认异常版本后按流程回滚到上一个稳定版本，并停止继续扩容。", "回滚后不要立即恢复发布，先完成连续二十分钟观察，并由值班负责人确认演练结束。", "结尾归档时间线和回滚记录，同时做好下一班值守交接。" ],
+    "sections" : [ {
+      "key" : "abnormal_version_handling",
+      "title" : "异常版本处理",
+      "items" : [ "确认异常版本后，使用上一个稳定版本回滚，禁止继续扩容。", "回滚后观察订单查询是否恢复；错误率恢复后也不能马上恢复发布。", "恢复发布前必须连续观察二十分钟，确认查询延迟保持稳定。", "演练由值班负责人确认结束，确认后才可以恢复发布。" ]
+    }, {
+      "key" : "archive_materials",
+      "title" : "结尾归档材料",
+      "items" : [ "时间线", "回滚记录", "归档后交给下一班值守。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "incident",
+  "span" : 300,
+  "question" : "I1",
+  "kind" : "fact",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 983,
+  "answer" : {
+    "title" : "延迟告警影响的订单操作",
+    "conclusions" : [ "延迟告警影响的是订单查询。" ],
+    "evidence" : [ {
+      "timestampMs" : 0,
+      "source" : "ASR",
+      "content" : "本次演练模拟订单系统的延迟告警，请先确认影响的是订单查询。",
+      "claim" : "延迟告警影响的是订单查询。",
+      "evidenceId" : null,
+      "endMs" : null
+    } ],
+    "suggestions" : [ "先按演练要求确认并记录影响范围为订单查询，再执行冻结发布和日志留存。", "排查时依次检查数据库连接池和应用服务器，确认异常版本后使用上一个稳定版本回滚。", "回滚后持续观察订单查询恢复情况及查询延迟，连续观察二十分钟后由值班负责人确认结束，再恢复发布。", "将时间线与回滚记录归档，并交接给下一班值守。" ],
+    "sections" : [ {
+      "key" : "impact_scope",
+      "title" : "影响范围",
+      "items" : [ "延迟告警影响的是订单查询。" ]
+    }, {
+      "key" : "immediate_actions",
+      "title" : "告警后立即处置",
+      "items" : [ "告警触发后第一步冻结发布，并保留当时的错误日志。" ]
+    }, {
+      "key" : "troubleshooting",
+      "title" : "排查与回滚",
+      "items" : [ "排查时先检查数据库连接池，再查看应用服务器。", "确认异常版本后，使用上一个稳定版本回滚，禁止继续扩容。" ]
+    }, {
+      "key" : "recovery",
+      "title" : "恢复条件",
+      "items" : [ "回滚后观察订单查询是否恢复。", "错误率恢复后不能马上恢复发布；恢复发布前必须连续观察二十分钟，确认查询延迟保持稳定。", "由值班负责人确认演练结束后，才可以恢复发布。" ]
+    }, {
+      "key" : "handover",
+      "title" : "收尾与交接",
+      "items" : [ "结尾要把时间线与回滚记录归档，交给下一班值守。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "incident",
+  "span" : 300,
+  "question" : "I2",
+  "kind" : "cross",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 993,
+  "answer" : {
+    "title" : "告警处置与恢复发布观察要求",
+    "conclusions" : [ "告警触发后，第一步是冻结发布，保留当时的错误日志。", "恢复发布前必须连续观察二十分钟，确认查询延迟保持稳定。" ],
+    "evidence" : [ {
+      "timestampMs" : 10000,
+      "source" : "ASR",
+      "content" : "告警触发后，第一步是冻结发布，保留当时的错误日志。",
+      "claim" : "告警触发后，第一步是冻结发布，保留当时的错误日志。",
+      "evidenceId" : null,
+      "endMs" : null
+    }, {
+      "timestampMs" : 190000,
+      "source" : "ASR",
+      "content" : "恢复发布前必须连续观察二十分钟，确认查询延迟保持稳定。",
+      "claim" : "恢复发布前必须连续观察二十分钟，确认查询延迟保持稳定。",
+      "evidenceId" : null,
+      "endMs" : null
+    } ],
+    "suggestions" : [ "告警触发后立即冻结发布，并保留当时的错误日志。", "回滚后先观察订单查询是否恢复，不要因错误率恢复就马上恢复发布。", "恢复发布前连续观察二十分钟，并确认查询延迟保持稳定。" ],
+    "sections" : [ {
+      "key" : "first_step",
+      "title" : "告警后的第一步",
+      "items" : [ "冻结发布，保留当时的错误日志。" ]
+    }, {
+      "key" : "observation_window",
+      "title" : "恢复发布前的观察要求",
+      "items" : [ "必须连续观察二十分钟。", "观察期间确认查询延迟保持稳定。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "incident",
+  "span" : 300,
+  "question" : "I3",
+  "kind" : "ocr",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 992,
+  "answer" : {
+    "title" : "静音告警卡片 ALERT CODE 确认",
+    "conclusions" : [ "静音告警卡片上的 ALERT CODE 是 Q7。" ],
+    "evidence" : [ {
+      "timestampMs" : 90000,
+      "source" : "OCR",
+      "content" : "ALERT CODE Q7",
+      "claim" : "静音告警卡片上的 ALERT CODE 是 Q7。",
+      "evidenceId" : null,
+      "endMs" : null
+    } ],
+    "suggestions" : [ "将 ALERT CODE Q7 记入本次事件记录，并继续按已给出的回滚、观察与恢复发布步骤执行。" ],
+    "sections" : [ {
+      "key" : "alert_code",
+      "title" : "告警代码",
+      "items" : [ "静音告警卡片上的 ALERT CODE 为 Q7。", "该代码出现在包含 INCIDENT NOTES 的卡片 OCR 内容中。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "incident",
+  "span" : 300,
+  "question" : "I4",
+  "kind" : "cross",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 990,
+  "answer" : {
+    "title" : "异常版本处理与结尾归档",
+    "conclusions" : [ "确认异常版本后，应使用上一个稳定版本回滚，并禁止继续扩容。", "结尾需要归档时间线与回滚记录两项材料，并交给下一班值守。" ],
+    "evidence" : [ {
+      "timestampMs" : 90000,
+      "source" : "ASR",
+      "content" : "确认异常版本后，使用上一个稳定版本回滚，禁止继续扩容。",
+      "claim" : "确认异常版本后，应使用上一个稳定版本回滚，并禁止继续扩容。",
+      "evidenceId" : null,
+      "endMs" : null
+    }, {
+      "timestampMs" : 330000,
+      "source" : "ASR",
+      "content" : "结尾要把时间线与回滚记录归档，交给下一班值守。",
+      "claim" : "结尾需要归档时间线与回滚记录两项材料，并交给下一班值守。",
+      "evidenceId" : null,
+      "endMs" : null
+    } ],
+    "suggestions" : [ "回滚后先观察订单查询是否恢复，错误率恢复后也不要马上恢复发布。", "恢复发布前连续观察二十分钟，确认查询延迟保持稳定。", "由值班负责人确认演练结束后，再恢复发布。" ],
+    "sections" : [ {
+      "key" : "anomaly_version_handling",
+      "title" : "异常版本处理",
+      "items" : [ "确认异常版本后，使用上一个稳定版本回滚。", "禁止继续扩容。" ]
+    }, {
+      "key" : "final_archival",
+      "title" : "结尾归档材料",
+      "items" : [ "归档时间线。", "归档回滚记录。", "归档材料交给下一班值守。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "inventory",
+  "span" : 30,
+  "question" : "W1",
+  "kind" : "fact",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 981,
+  "answer" : {
+    "title" : "扫码失败货箱去向",
+    "conclusions" : [ "扫码失败的货箱要搬到人工复核区。" ],
+    "evidence" : [ {
+      "timestampMs" : 2580,
+      "source" : "ASR",
+      "content" : "入库时先扫码，扫码失败的货箱搬到人工复核区。",
+      "claim" : "扫码失败的货箱要搬到人工复核区。",
+      "evidenceId" : "asr-0",
+      "endMs" : 8820
+    } ],
+    "suggestions" : [ "将扫码失败的货箱与正常入库货箱分流，并搬至人工复核区处理。" ],
+    "sections" : [ {
+      "key" : "destination",
+      "title" : "扫码失败货箱去向",
+      "items" : [ "扫码失败的货箱搬到人工复核区。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "inventory",
+  "span" : 30,
+  "question" : "W2",
+  "kind" : "cross",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 857,
+  "answer" : {
+    "title" : "入库重新包装与签名后的操作要求",
+    "conclusions" : [ "重新包装后贴蓝色标签。", "完成签名后，由当班人员锁定当天清单。" ],
+    "evidence" : [ {
+      "timestampMs" : 25600,
+      "source" : "ASR",
+      "content" : "重新包装后贴上蓝色标签，再录入新的货箱编号。",
+      "claim" : "重新包装后贴蓝色标签。",
+      "evidenceId" : "asr-2",
+      "endMs" : 32040
+    }, {
+      "timestampMs" : 135560,
+      "source" : "ASR",
+      "content" : "完成签名后，由当班人员锁定当天清单。",
+      "claim" : "完成签名后，由当班人员锁定当天清单。",
+      "evidenceId" : "asr-6",
+      "endMs" : 141080
+    } ],
+    "suggestions" : [ "重新包装后核对标签颜色为蓝色，再录入新的货箱编号。", "完成签名后，由当班人员及时锁定当天清单。" ],
+    "sections" : [ {
+      "key" : "label_after_repack",
+      "title" : "重新包装后的标签颜色",
+      "items" : [ "重新包装后贴蓝色标签。" ]
+    }, {
+      "key" : "after_signature",
+      "title" : "完成签名后的操作",
+      "items" : [ "由当班人员锁定当天清单。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "inventory",
+  "span" : 30,
+  "question" : "W3",
+  "kind" : "ocr",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 863,
+  "answer" : {
+    "title" : "静音货架表冷藏货架编号查询结果",
+    "conclusions" : [ "静音货架表上的冷藏货架 COLD RACK 编号是 R12。" ],
+    "evidence" : [ {
+      "timestampMs" : 93000,
+      "source" : "OCR",
+      "content" : "COLD RACK R12",
+      "claim" : "静音货架表上的冷藏货架 COLD RACK 编号是 R12。",
+      "evidenceId" : "ocr-93",
+      "endMs" : null
+    } ],
+    "suggestions" : [ "建议以原始货架表为准再核对一次，确认 OCR 识别结果“COLD RACK R12”未被截断或误识别。" ],
+    "sections" : [ {
+      "key" : "cold_rack_number",
+      "title" : "冷藏货架编号",
+      "items" : [ "静音货架表中的 OCR 内容显示为“COLD RACK R12”，对应冷藏货架 COLD RACK 编号为 R12。" ]
+    }, {
+      "key" : "evidence_summary",
+      "title" : "依据",
+      "items" : [ "在 93000ms 开始的 OCR 片段中识别到文字“COLD RACK R12”。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "inventory",
+  "span" : 30,
+  "question" : "W4",
+  "kind" : "ocr",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 866,
+  "answer" : {
+    "title" : "静音货架表退货区 RETURN BAY 编号确认",
+    "conclusions" : [ "静音货架表上的退货区 RETURN BAY 编号是 R18。" ],
+    "evidence" : [ {
+      "timestampMs" : 108000,
+      "source" : "OCR",
+      "content" : "RETURN BAY R18",
+      "claim" : "静音货架表上的退货区 RETURN BAY 编号是 R18。",
+      "evidenceId" : "ocr-108",
+      "endMs" : null
+    } ],
+    "suggestions" : [ "以 OCR 识别到的 RETURN BAY R18 作为退货区编号，并在现场货架表上复核该标识是否清晰可读。", "入库时继续按视频流程执行：扫码失败货箱转人工复核区，破损箱重新包装并贴蓝色标签后录入新货箱编号。", "遇到重复货箱编号时暂停入库，并核对系统中的订单信息。" ],
+    "sections" : [ {
+      "key" : "return_bay",
+      "title" : "退货区编号",
+      "items" : [ "静音货架表 OCR 显示为 RETURN BAY R18，对应退货区编号为 R18。" ]
+    }, {
+      "key" : "inbound_flow",
+      "title" : "入库流程要点",
+      "items" : [ "入库先扫码，扫码失败的货箱搬到人工复核区。", "扫码通过后检查外包装，破损箱必须重新包装。", "重新包装后贴蓝色标签，并录入新的货箱编号。", "冷藏商品单独核对温度，正常货物送往普通货架。", "出现重复编号时暂停入库，并核对系统里的订单。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "inventory",
+  "span" : 60,
+  "question" : "W1",
+  "kind" : "fact",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 1347,
+  "answer" : {
+    "title" : "扫码失败货箱去向确认",
+    "conclusions" : [ "扫码失败的货箱应搬到人工复核区。" ],
+    "evidence" : [ {
+      "timestampMs" : 2580,
+      "source" : "ASR",
+      "content" : "入库时先扫码，扫码失败的货箱搬到人工复核区。",
+      "claim" : "扫码失败的货箱应搬到人工复核区。",
+      "evidenceId" : "asr-0",
+      "endMs" : 8820
+    } ],
+    "suggestions" : [ "在扫码工位设置“人工复核区”标识，明确扫码失败货箱的搬运方向。", "将“扫码失败→人工复核区”纳入入库操作提示。" ],
+    "sections" : [ {
+      "key" : "answer",
+      "title" : "直接回答",
+      "items" : [ "扫码失败的货箱搬到人工复核区。" ]
+    }, {
+      "key" : "process_context",
+      "title" : "相关入库流程",
+      "items" : [ "入库时先扫码；扫码失败的货箱转人工复核。", "扫码通过后检查外包装，破损箱必须重新包装。", "重新包装后贴蓝色标签，并录入新的货箱编号。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "inventory",
+  "span" : 60,
+  "question" : "W2",
+  "kind" : "cross",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 1361,
+  "answer" : {
+    "title" : "入库流程：重新包装标签与签名后操作",
+    "conclusions" : [ "重新包装后应贴蓝色标签。", "完成签名后，由当班人员锁定当天清单。" ],
+    "evidence" : [ {
+      "timestampMs" : 25600,
+      "source" : "ASR",
+      "content" : "重新包装后贴上蓝色标签，再录入新的货箱编号。",
+      "claim" : "重新包装后应贴蓝色标签。",
+      "evidenceId" : "asr-2",
+      "endMs" : 32040
+    }, {
+      "timestampMs" : 135560,
+      "source" : "ASR",
+      "content" : "完成签名后，由当班人员锁定当天清单。",
+      "claim" : "完成签名后，由当班人员锁定当天清单。",
+      "evidenceId" : "asr-6",
+      "endMs" : 141080
+    } ],
+    "suggestions" : [ "在重新包装环节核对蓝色标签，并同步录入新的货箱编号。", "签名完成后，由当班人员确认当天清单已经锁定。" ],
+    "sections" : [ {
+      "key" : "labeling",
+      "title" : "重新包装后的标签",
+      "items" : [ "重新包装后贴上蓝色标签，再录入新的货箱编号。" ]
+    }, {
+      "key" : "post_signature",
+      "title" : "完成签名后的操作",
+      "items" : [ "完成签名后，由当班人员锁定当天清单。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "inventory",
+  "span" : 60,
+  "question" : "W3",
+  "kind" : "ocr",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 1359,
+  "answer" : {
+    "title" : "冷藏货架 COLD RACK 编号识别结果",
+    "conclusions" : [ "画面中的货架表标识为 STORAGE MAP。", "冷藏货架 COLD RACK 的编号是 R12。" ],
+    "evidence" : [ {
+      "timestampMs" : 123000,
+      "source" : "OCR",
+      "content" : "STORAGE MAP",
+      "claim" : "画面中的货架表标识为 STORAGE MAP。",
+      "evidenceId" : "ocr-123",
+      "endMs" : null
+    }, {
+      "timestampMs" : 93000,
+      "source" : "OCR",
+      "content" : "COLD RACK R12",
+      "claim" : "冷藏货架 COLD RACK 的编号是 R12。",
+      "evidenceId" : "ocr-93",
+      "endMs" : null
+    } ],
+    "suggestions" : [ "若需确认 R12 与 STORAGE MAP 是否属于同一张货架表，建议调取 93 秒与 123 秒之间完整画面进行连续性核对。", "当前音轨内容（扫码、复核、重新包装、温度核对、对账等）未提及冷藏货架编号，编号信息仅来自画面文字识别，可在系统中以 R12 复核该货位。" ],
+    "sections" : [ {
+      "key" : "direct_answer",
+      "title" : "直接回答",
+      "items" : [ "冷藏货架 COLD RACK 的编号为 R12。" ]
+    }, {
+      "key" : "evidence_breakdown",
+      "title" : "证据来源",
+      "items" : [ "约 93 秒处画面文字识别到「COLD RACK R12」，包含冷藏货架类型与编号 R12。", "约 123 秒处画面文字识别到「STORAGE MAP」，即货架表标题。" ]
+    }, {
+      "key" : "limitations",
+      "title" : "信息边界",
+      "items" : [ "语音转写段落仅涉及扫码入库、人工复核、重新包装、冷藏商品温度核对、重复编号核对与对账导出，未出现任何冷藏货架编号。", "编号结论完全依据画面文字识别结果，未使用视频上下文之外的信息。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "inventory",
+  "span" : 60,
+  "question" : "W4",
+  "kind" : "ocr",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 986,
+  "answer" : {
+    "title" : "静音货架表：退货区 RETURN BAY 编号",
+    "conclusions" : [ "静音货架表上的退货区 RETURN BAY 编号为 R18。", "货架表上还标有冷藏货架编号 COLD RACK R12。" ],
+    "evidence" : [ {
+      "timestampMs" : 108000,
+      "source" : "OCR",
+      "content" : "RETURN BAY R18",
+      "claim" : "静音货架表上的退货区 RETURN BAY 编号为 R18。",
+      "evidenceId" : "ocr-108",
+      "endMs" : null
+    }, {
+      "timestampMs" : 93000,
+      "source" : "OCR",
+      "content" : "COLD RACK R12",
+      "claim" : "货架表上还标有冷藏货架编号 COLD RACK R12。",
+      "evidenceId" : "ocr-93",
+      "endMs" : null
+    } ],
+    "suggestions" : [ "在货架表上定位退货区时，以 OCR 识别到的“RETURN BAY R18”为准。", "如需区分冷藏与退货区域，可同时参考“COLD RACK R12”标识，避免走错货架。" ],
+    "sections" : [ {
+      "key" : "return_bay",
+      "title" : "退货区编号",
+      "items" : [ "RETURN BAY 编号：R18", "依据：视频 108000ms 处画面 OCR 识别为“RETURN BAY R18”" ]
+    }, {
+      "key" : "other_rack_labels",
+      "title" : "货架表其他标识",
+      "items" : [ "冷藏货架：COLD RACK R12（93000ms 处 OCR 识别）" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "inventory",
+  "span" : 120,
+  "question" : "W1",
+  "kind" : "fact",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 1469,
+  "answer" : {
+    "title" : "扫码失败货箱去向",
+    "conclusions" : [ "扫码失败的货箱要搬到人工复核区。" ],
+    "evidence" : [ {
+      "timestampMs" : 2580,
+      "source" : "ASR",
+      "content" : "入库时先扫码，扫码失败的货箱搬到人工复核区。",
+      "claim" : "扫码失败的货箱要搬到人工复核区。",
+      "evidenceId" : "asr-0",
+      "endMs" : 8820
+    } ],
+    "suggestions" : [ "建议按流程将扫码失败的货箱直接送至人工复核区，避免混入正常入库货架。" ],
+    "sections" : [ {
+      "key" : "destination",
+      "title" : "扫码失败货箱去向",
+      "items" : [ "入库时先扫码。", "扫码失败的货箱搬到人工复核区。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "inventory",
+  "span" : 120,
+  "question" : "W2",
+  "kind" : "cross",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 1484,
+  "answer" : {
+    "title" : "入库重新包装与签名后操作说明",
+    "conclusions" : [ "重新包装后应贴蓝色标签。", "完成签名后，由当班人员锁定当天清单。" ],
+    "evidence" : [ {
+      "timestampMs" : 25600,
+      "source" : "ASR",
+      "content" : "重新包装后贴上蓝色标签，再录入新的货箱编号。",
+      "claim" : "重新包装后应贴蓝色标签。",
+      "evidenceId" : "asr-2",
+      "endMs" : 32040
+    }, {
+      "timestampMs" : 135560,
+      "source" : "ASR",
+      "content" : "完成签名后，由当班人员锁定当天清单。",
+      "claim" : "完成签名后，由当班人员锁定当天清单。",
+      "evidenceId" : "asr-6",
+      "endMs" : 141080
+    } ],
+    "suggestions" : [ "在重新包装工位明确准备蓝色标签，并将贴标后录入新的货箱编号纳入操作步骤。", "将“当班人员锁定当天清单”列为签名后的必做步骤，并明确当班人员的执行责任。" ],
+    "sections" : [ {
+      "key" : "repack_label",
+      "title" : "重新包装后的标签要求",
+      "items" : [ "重新包装后贴蓝色标签。", "贴标后继续录入新的货箱编号。" ]
+    }, {
+      "key" : "post_signature_action",
+      "title" : "完成签名后的操作",
+      "items" : [ "完成签名后，由当班人员锁定当天清单。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "inventory",
+  "span" : 120,
+  "question" : "W3",
+  "kind" : "ocr",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 1484,
+  "answer" : {
+    "title" : "冷藏货架 COLD RACK 编号确认",
+    "conclusions" : [ "根据画面 OCR，冷藏货架 COLD RACK 的编号为 R12。" ],
+    "evidence" : [ {
+      "timestampMs" : 93000,
+      "source" : "OCR",
+      "content" : "COLD RACK R12",
+      "claim" : "根据画面 OCR，冷藏货架 COLD RACK 的编号为 R12。",
+      "evidenceId" : "ocr-93",
+      "endMs" : null
+    } ],
+    "suggestions" : [ "若需确认该编号是否对应“静音货架表”，建议进一步核对对应货架表原图或现场货架标识。" ],
+    "sections" : [ {
+      "key" : "direct_answer",
+      "title" : "直接答案",
+      "items" : [ "冷藏货架 COLD RACK 的编号是 R12。" ]
+    }, {
+      "key" : "evidence_basis",
+      "title" : "证据依据",
+      "items" : [ "在 93000 毫秒至 108000 毫秒片段的画面 OCR 中识别到“COLD RACK R12”。" ]
+    }, {
+      "key" : "uncertainty_note",
+      "title" : "说明",
+      "items" : [ "视频上下文中未直接出现“静音货架表”这一名称，因此可确认的冷柜货架标识为 COLD RACK R12。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "inventory",
+  "span" : 120,
+  "question" : "W4",
+  "kind" : "ocr",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 1111,
+  "answer" : {
+    "title" : "静音货架表退货区编号查询结果",
+    "conclusions" : [ "静音货架表上的退货区 RETURN BAY 编号是 R18。" ],
+    "evidence" : [ {
+      "timestampMs" : 108000,
+      "source" : "OCR",
+      "content" : "RETURN BAY R18",
+      "claim" : "静音货架表上的退货区 RETURN BAY 编号是 R18。",
+      "evidenceId" : "ocr-108",
+      "endMs" : null
+    } ],
+    "suggestions" : [ "如需进一步确认，可在 108000–123000 毫秒对应的画面中复核 RETURN BAY 标识。" ],
+    "sections" : [ {
+      "key" : "answer",
+      "title" : "退货区编号",
+      "items" : [ "退货区 RETURN BAY 的编号是 R18。" ]
+    }, {
+      "key" : "evidence_source",
+      "title" : "证据来源",
+      "items" : [ "画面 OCR 识别到“RETURN BAY R18”。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "inventory",
+  "span" : 300,
+  "question" : "W1",
+  "kind" : "fact",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 644,
+  "answer" : {
+    "title" : "扫码失败货箱处置指引",
+    "conclusions" : [ "扫码失败的货箱应搬到人工复核区。" ],
+    "evidence" : [ {
+      "timestampMs" : 0,
+      "source" : "ASR",
+      "content" : "入库时先扫码，扫码失败的货箱搬到人工复核区。",
+      "claim" : "扫码失败的货箱应搬到人工复核区。",
+      "evidenceId" : null,
+      "endMs" : null
+    } ],
+    "suggestions" : [ "扫码失败后立即将货箱转至人工复核区处理。", "现场可明确标识人工复核区位置，便于快速转运。" ],
+    "sections" : [ {
+      "key" : "destination",
+      "title" : "扫码失败货箱去向",
+      "items" : [ "搬到人工复核区。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "inventory",
+  "span" : 300,
+  "question" : "W2",
+  "kind" : "cross",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 656,
+  "answer" : {
+    "title" : "入库重新包装与签名后操作说明",
+    "conclusions" : [ "重新包装后应贴蓝色标签。", "完成签名后，由当班人员锁定当天清单。" ],
+    "evidence" : [ {
+      "timestampMs" : 30000,
+      "source" : "ASR",
+      "content" : "重新包装后贴上蓝色标签，再录入新的货箱编号。",
+      "claim" : "重新包装后应贴蓝色标签。",
+      "evidenceId" : null,
+      "endMs" : null
+    }, {
+      "timestampMs" : 150000,
+      "source" : "ASR",
+      "content" : "完成签名后，由当班人员锁定当天清单。",
+      "claim" : "完成签名后，由当班人员锁定当天清单。",
+      "evidenceId" : null,
+      "endMs" : null
+    } ],
+    "suggestions" : [ "在重新包装工位张贴蓝色标签提示，并将“签名后锁定当天清单”纳入当班交接检查项。" ],
+    "sections" : [ {
+      "key" : "repack_label",
+      "title" : "重新包装后的标签",
+      "items" : [ "贴蓝色标签。", "随后录入新的货箱编号。" ]
+    }, {
+      "key" : "post_signature",
+      "title" : "完成签名后",
+      "items" : [ "由当班人员锁定当天清单。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "inventory",
+  "span" : 300,
+  "question" : "W3",
+  "kind" : "ocr",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 659,
+  "answer" : {
+    "title" : "冷藏货架 COLD RACK 编号核对结果",
+    "conclusions" : [ "画面中冷藏货架标识为 COLD RACK R12。", "同一画面的货架表中还出现 RETURN BAY R18，它属于退货区标识，不是冷藏货架编号。" ],
+    "evidence" : [ {
+      "timestampMs" : 90000,
+      "source" : "OCR",
+      "content" : "COLD RACK R12",
+      "claim" : "画面中冷藏货架标识为 COLD RACK R12。",
+      "evidenceId" : null,
+      "endMs" : null
+    }, {
+      "timestampMs" : 90000,
+      "source" : "OCR",
+      "content" : "COLD RACK R12",
+      "claim" : "同一画面的货架表中还出现 RETURN BAY R18，它属于退货区标识，不是冷藏货架编号。",
+      "evidenceId" : null,
+      "endMs" : null
+    } ],
+    "suggestions" : [ "建议以现场“静音货架表”上 COLD RACK 字段为准，再核对一次 R12。", "视频中未出现“静音货架表”字样，因此 R12 是画面 OCR 识别到的冷藏货架编号；建议保留原始画面或表格截图作为复核依据。", "不要将同画面中的 RETURN BAY R18 误记为冷藏货架编号。" ],
+    "sections" : [ {
+      "key" : "rack_identifiers",
+      "title" : "货架标识",
+      "items" : [ "OCR 识别到冷藏货架标识：COLD RACK R12。", "OCR 同时识别到退货区标识：RETURN BAY R18。", "后续画面还识别到 STORAGE MAP 与 DAILY CHECKLIST 文档标识。" ]
+    }, {
+      "key" : "inbound_process",
+      "title" : "入库流程要点",
+      "items" : [ "入库先扫码；扫码失败的货箱搬到人工复核区。", "扫码通过后检查外包装，破损箱必须重新包装，并贴蓝色标签、录入新的货箱编号。", "冷藏商品单独核对温度，正常货物送往普通货架。", "出现重复编号时暂停入库，并核对系统订单。", "纸质记录当天交给库房主管签名，完成签名后由当班人员锁定当天清单。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "inventory",
+  "span" : 300,
+  "question" : "W4",
+  "kind" : "ocr",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 659,
+  "answer" : {
+    "title" : "退货区 RETURN BAY 编号确认",
+    "conclusions" : [ "静音货架表上的退货区 RETURN BAY 编号是 R18。", "该编号出现在 60–120 秒片段的 OCR 文本中，与同片段识别到的 COLD RACK R12 一起出现。" ],
+    "evidence" : [ {
+      "timestampMs" : 90000,
+      "source" : "OCR",
+      "content" : "RETURN BAY R18",
+      "claim" : "静音货架表上的退货区 RETURN BAY 编号是 R18。",
+      "evidenceId" : null,
+      "endMs" : null
+    }, {
+      "timestampMs" : 90000,
+      "source" : "OCR",
+      "content" : "COLD RACK R12",
+      "claim" : "该编号出现在 60–120 秒片段的 OCR 文本中，与同片段识别到的 COLD RACK R12 一起出现。",
+      "evidenceId" : null,
+      "endMs" : null
+    } ],
+    "suggestions" : [ "现场核对实物货架标识，确认 RETURN BAY 对应 R18，避免与同片段出现的 COLD RACK R12 混淆。", "若货架表存在多个版本，建议以当前 OCR 识别到的 RETURN BAY R18 为基准，并同步更新库房记录。", "OCR 仅识别到编号文本，建议人工确认该货架表的完整字段和有效期。" ],
+    "sections" : [ {
+      "key" : "return_bay_number",
+      "title" : "退货区编号",
+      "items" : [ "静音货架表上的 RETURN BAY 编号为 R18。" ]
+    }, {
+      "key" : "evidence_location",
+      "title" : "证据位置",
+      "items" : [ "该编号来自 60–120 秒片段的 OCR 文本。", "同一片段还识别到 COLD RACK R12。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "quality",
+  "span" : 30,
+  "question" : "Q1",
+  "kind" : "fact",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 718,
+  "answer" : {
+    "title" : "每批样品抽查数量",
+    "conclusions" : [ "每批抽查八件样品。" ],
+    "evidence" : [ {
+      "timestampMs" : 46580,
+      "source" : "ASR",
+      "content" : "每批抽查八件样品，先记录样品编号，再记录重量。",
+      "claim" : "每批抽查八件样品。",
+      "evidenceId" : "asr-1",
+      "endMs" : 53260
+    } ],
+    "suggestions" : [ "按每批八件执行抽查，并同步记录样品编号和重量。", "发现不合格样品时放入红色周转盒；复测仍不合格时由组长登记批次并送到退货区。" ],
+    "sections" : [ {
+      "key" : "answer",
+      "title" : "抽查数量",
+      "items" : [ "每批抽查八件样品。" ]
+    }, {
+      "key" : "record_requirements",
+      "title" : "记录要求",
+      "items" : [ "先记录样品编号，再记录重量。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "quality",
+  "span" : 30,
+  "question" : "Q2",
+  "kind" : "cross",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 742,
+  "answer" : {
+    "title" : "不合格样品处置流程",
+    "conclusions" : [ "质检发现不合格样品时，应把样品放进红色周转盒。", "复测仍不合格时，由组长登记批次，送到退货区。" ],
+    "evidence" : [ {
+      "timestampMs" : 90620,
+      "source" : "ASR",
+      "content" : "发现不合格样品时，把样品放进红色周转盒。",
+      "claim" : "质检发现不合格样品时，应把样品放进红色周转盒。",
+      "evidenceId" : "asr-2",
+      "endMs" : 96720
+    }, {
+      "timestampMs" : 188620,
+      "source" : "ASR",
+      "content" : "复测仍不合格时，由组长登记批次，送到退货区。",
+      "claim" : "复测仍不合格时，由组长登记批次，送到退货区。",
+      "evidenceId" : "asr-4",
+      "endMs" : 195120
+    } ],
+    "suggestions" : [ "按流程先将不合格样品放入红色周转盒。", "复测仍不合格时，由组长登记批次并送至退货区。" ],
+    "sections" : [ {
+      "key" : "initial_placement",
+      "title" : "首次放置位置",
+      "items" : [ "红色周转盒：发现不合格样品后，把样品放入红色周转盒。" ]
+    }, {
+      "key" : "final_destination",
+      "title" : "复测仍不合格的去向",
+      "items" : [ "退货区：复测仍不合格时，由组长登记批次后送到退货区。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "quality",
+  "span" : 30,
+  "question" : "Q3",
+  "kind" : "ocr",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 489,
+  "answer" : {
+    "title" : "静音模板卡片 REPORT TEMPLATE 编号确认",
+    "conclusions" : [ "静音模板卡片上的 REPORT TEMPLATE 编号为 T9。" ],
+    "evidence" : [ {
+      "timestampMs" : 118000,
+      "source" : "OCR",
+      "content" : "REPORT TEMPLATE T9",
+      "claim" : "静音模板卡片上的 REPORT TEMPLATE 编号为 T9。",
+      "evidenceId" : "ocr-118",
+      "endMs" : null
+    } ],
+    "suggestions" : [ "如需二次确认，可回看 118000ms 处的画面帧，核对卡片上的“REPORT TEMPLATE T9”字样。", "该时间段没有语音转写内容，编号判断仅依据画面 OCR 文字。" ],
+    "sections" : [ {
+      "key" : "answer",
+      "title" : "问题答案",
+      "items" : [ "静音模板卡片上的 REPORT TEMPLATE 编号是 T9，对应画面文字为“REPORT TEMPLATE T9”。" ]
+    }, {
+      "key" : "evidence_basis",
+      "title" : "证据依据",
+      "items" : [ "编号信息来自 118000ms 至 132000ms 片段的 OCR 识别结果。", "该片段没有语音转写文本，因此没有使用 ASR 证据。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "quality",
+  "span" : 30,
+  "question" : "Q4",
+  "kind" : "mixed",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 611,
+  "answer" : {
+    "title" : "电子秤质检前处理与 SCALE ID 核实",
+    "conclusions" : [ "质检开始前需校准电子秤并将读数归零。", "静音画面上的 SCALE ID 是 S42。" ],
+    "evidence" : [ {
+      "timestampMs" : 8640,
+      "source" : "ASR",
+      "content" : "质检开始前，校准电子秤，把读数归零。",
+      "claim" : "质检开始前需校准电子秤并将读数归零。",
+      "evidenceId" : "asr-0",
+      "endMs" : 14220
+    }, {
+      "timestampMs" : 67000,
+      "source" : "OCR",
+      "content" : "SCALE ID S42",
+      "claim" : "静音画面上的 SCALE ID 是 S42。",
+      "evidenceId" : "ocr-67",
+      "endMs" : null
+    } ],
+    "suggestions" : [ "质检开始前先执行电子秤校准，并确认读数归零后再开始称重。", "核对静音画面显示的设备标识 SCALE ID S42，确保使用的是对应电子秤。" ],
+    "sections" : [ {
+      "key" : "scale_preparation",
+      "title" : "质检前电子秤读数处理",
+      "items" : [ "质检开始前校准电子秤。", "将电子秤读数归零。" ]
+    }, {
+      "key" : "scale_id",
+      "title" : "静音画面中的 SCALE ID",
+      "items" : [ "画面 OCR 显示：SCALE ID S42。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "quality",
+  "span" : 60,
+  "question" : "Q1",
+  "kind" : "fact",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 833,
+  "answer" : {
+    "title" : "每批样品抽查数量",
+    "conclusions" : [ "每批抽查八件样品。" ],
+    "evidence" : [ {
+      "timestampMs" : 46580,
+      "source" : "ASR",
+      "content" : "每批抽查八件样品，先记录样品编号，再记录重量。",
+      "claim" : "每批抽查八件样品。",
+      "evidenceId" : "asr-1",
+      "endMs" : 53260
+    } ],
+    "suggestions" : [ "按每批八件执行抽查，并在抽查时记录样品编号和重量。" ],
+    "sections" : [ {
+      "key" : "batch_sample_size",
+      "title" : "每批抽查数量",
+      "items" : [ "每批抽查八件样品。", "抽查时先记录样品编号，再记录重量。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "quality",
+  "span" : 60,
+  "question" : "Q2",
+  "kind" : "cross",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 988,
+  "answer" : {
+    "title" : "不合格样品的放置与复测不合格去向",
+    "conclusions" : [ "发现不合格样品时，把样品放进红色周转盒。", "复测仍不合格时，由组长登记批次，送到退货区。" ],
+    "evidence" : [ {
+      "timestampMs" : 90620,
+      "source" : "ASR",
+      "content" : "发现不合格样品时，把样品放进红色周转盒。",
+      "claim" : "发现不合格样品时，把样品放进红色周转盒。",
+      "evidenceId" : "asr-2",
+      "endMs" : 96720
+    }, {
+      "timestampMs" : 188620,
+      "source" : "ASR",
+      "content" : "复测仍不合格时，由组长登记批次，送到退货区。",
+      "claim" : "复测仍不合格时，由组长登记批次，送到退货区。",
+      "evidenceId" : "asr-4",
+      "endMs" : 195120
+    } ],
+    "suggestions" : [ "在红色周转盒和退货区设置清晰标识，避免与合格样品混放。", "复测仍不合格时，按流程由组长登记批次后再送往退货区。" ],
+    "sections" : [ {
+      "key" : "initial_nonconforming_storage",
+      "title" : "初检不合格样品放置",
+      "items" : [ "发现不合格样品时，把样品放进红色周转盒。" ]
+    }, {
+      "key" : "retest_failure_destination",
+      "title" : "复测仍不合格的处理去向",
+      "items" : [ "复测仍不合格时，由组长登记批次，送到退货区。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "quality",
+  "span" : 60,
+  "question" : "Q3",
+  "kind" : "ocr",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 609,
+  "answer" : {
+    "title" : "静音模板卡片 REPORT TEMPLATE 编号确认",
+    "conclusions" : [ "静音模板卡片上的 REPORT TEMPLATE 编号是 T9。" ],
+    "evidence" : [ {
+      "timestampMs" : 118000,
+      "source" : "OCR",
+      "content" : "REPORT TEMPLATE T9",
+      "claim" : "静音模板卡片上的 REPORT TEMPLATE 编号是 T9。",
+      "evidenceId" : "ocr-118",
+      "endMs" : null
+    } ],
+    "suggestions" : [ "如需进一步核验，可回看该时间点画面，确认卡片上的编号与 OCR 识别结果一致。" ],
+    "sections" : [ {
+      "key" : "report_template_number",
+      "title" : "REPORT TEMPLATE 编号",
+      "items" : [ "静音模板卡片显示的 REPORT TEMPLATE 编号为 T9。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "quality",
+  "span" : 60,
+  "question" : "Q4",
+  "kind" : "mixed",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 737,
+  "answer" : {
+    "title" : "质检前电子秤读数处理与 SCALE ID",
+    "conclusions" : [ "质检开始前应校准电子秤，并将读数归零。", "静音画面上的 SCALE ID 为 S42。" ],
+    "evidence" : [ {
+      "timestampMs" : 8640,
+      "source" : "ASR",
+      "content" : "质检开始前，校准电子秤，把读数归零。",
+      "claim" : "质检开始前应校准电子秤，并将读数归零。",
+      "evidenceId" : "asr-0",
+      "endMs" : 14220
+    }, {
+      "timestampMs" : 67000,
+      "source" : "OCR",
+      "content" : "SCALE ID S42",
+      "claim" : "静音画面上的 SCALE ID 为 S42。",
+      "evidenceId" : "ocr-67",
+      "endMs" : null
+    } ],
+    "suggestions" : [ "在质检开始前先完成电子秤校准，并确认读数归零后再进行称重。", "记录并核对静音画面显示的 SCALE ID，确保使用的是 S42 这台电子秤。" ],
+    "sections" : [ {
+      "key" : "pre_qc_scale_handling",
+      "title" : "质检前电子秤处理",
+      "items" : [ "质检开始前校准电子秤。", "将电子秤读数归零。" ]
+    }, {
+      "key" : "scale_id",
+      "title" : "静音画面信息",
+      "items" : [ "画面显示 SCALE ID 为 S42。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "quality",
+  "span" : 120,
+  "question" : "Q1",
+  "kind" : "fact",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 1341,
+  "answer" : {
+    "title" : "每批样品抽查数量",
+    "conclusions" : [ "每批抽查八件样品。" ],
+    "evidence" : [ {
+      "timestampMs" : 46580,
+      "source" : "ASR",
+      "content" : "每批抽查八件样品，先记录样品编号，再记录重量。",
+      "claim" : "每批抽查八件样品。",
+      "evidenceId" : "asr-1",
+      "endMs" : 53260
+    } ],
+    "suggestions" : [ "抽查后先记录样品编号，再记录重量。" ],
+    "sections" : [ {
+      "key" : "sampling_quantity",
+      "title" : "每批抽查数量",
+      "items" : [ "每批抽查八件样品。", "记录顺序为：先记录样品编号，再记录重量。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "quality",
+  "span" : 120,
+  "question" : "Q2",
+  "kind" : "cross",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 1359,
+  "answer" : {
+    "title" : "不合格样品暂存与复测不合格处置",
+    "conclusions" : [ "发现不合格样品时，把样品放进红色周转盒。", "复测仍不合格时，由组长登记批次，送到退货区。" ],
+    "evidence" : [ {
+      "timestampMs" : 90620,
+      "source" : "ASR",
+      "content" : "发现不合格样品时，把样品放进红色周转盒。",
+      "claim" : "发现不合格样品时，把样品放进红色周转盒。",
+      "evidenceId" : "asr-2",
+      "endMs" : 96720
+    }, {
+      "timestampMs" : 188620,
+      "source" : "ASR",
+      "content" : "复测仍不合格时，由组长登记批次，送到退货区。",
+      "claim" : "复测仍不合格时，由组长登记批次，送到退货区。",
+      "evidenceId" : "asr-4",
+      "endMs" : 195120
+    } ],
+    "suggestions" : [ "将红色周转盒作为不合格样品的固定暂存点。", "明确复测不合格后的处置流程：由组长登记批次，并送至退货区。" ],
+    "sections" : [ {
+      "key" : "nonconforming_storage",
+      "title" : "不合格样品暂存位置",
+      "items" : [ "发现不合格样品时，把样品放进红色周转盒。" ]
+    }, {
+      "key" : "retest_failure_destination",
+      "title" : "复测仍不合格的最终去向",
+      "items" : [ "复测仍不合格时，由组长登记批次，送到退货区。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "quality",
+  "span" : 120,
+  "question" : "Q3",
+  "kind" : "ocr",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 487,
+  "answer" : {
+    "title" : "静音模板卡片 REPORT TEMPLATE 编号确认",
+    "conclusions" : [ "静音模板卡片上的 REPORT TEMPLATE 编号是 T9。" ],
+    "evidence" : [ {
+      "timestampMs" : 118000,
+      "source" : "OCR",
+      "content" : "REPORT TEMPLATE T9",
+      "claim" : "静音模板卡片上的 REPORT TEMPLATE 编号是 T9。",
+      "evidenceId" : "ocr-118",
+      "endMs" : null
+    } ],
+    "suggestions" : [ "如需进一步核对，可回看 118000ms–132000ms 的画面帧，确认 REPORT TEMPLATE 卡片上的编号字符完整清晰。", "画面中另见 SCALE ID S42（67000ms–81000ms）与 BATCH LABEL B31（210000ms–224000ms），它们属于其他标签，不应与本问题中的 REPORT TEMPLATE 编号混淆。" ],
+    "sections" : [ {
+      "key" : "report_template_number",
+      "title" : "REPORT TEMPLATE 编号",
+      "items" : [ "静音模板卡片上的 REPORT TEMPLATE 编号为 T9。", "该编号来自 118000ms–132000ms 片段中的 OCR 识别文本 “REPORT TEMPLATE T9”。" ]
+    }, {
+      "key" : "other_visible_labels",
+      "title" : "画面中其他标签",
+      "items" : [ "67000ms–81000ms 片段中识别到 “SCALE ID S42”。", "210000ms–224000ms 片段中识别到 “BATCH LABEL B31”。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "quality",
+  "span" : 120,
+  "question" : "Q4",
+  "kind" : "mixed",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 1364,
+  "answer" : {
+    "title" : "质检前电子秤处理与 SCALE ID",
+    "conclusions" : [ "质检开始前，校准电子秤，把读数归零。", "静音画面上的 SCALE ID 是 S42。" ],
+    "evidence" : [ {
+      "timestampMs" : 8640,
+      "source" : "ASR",
+      "content" : "质检开始前，校准电子秤，把读数归零。",
+      "claim" : "质检开始前，校准电子秤，把读数归零。",
+      "evidenceId" : "asr-0",
+      "endMs" : 14220
+    }, {
+      "timestampMs" : 67000,
+      "source" : "OCR",
+      "content" : "SCALE ID S42",
+      "claim" : "静音画面上的 SCALE ID 是 S42。",
+      "evidenceId" : "ocr-67",
+      "endMs" : null
+    } ],
+    "suggestions" : [ "质检开始前确认电子秤已完成校准且读数归零，并核对设备标识为 S42。" ],
+    "sections" : [ {
+      "key" : "scale_preparation",
+      "title" : "质检前电子秤处理",
+      "items" : [ "质检开始前先校准电子秤，并把读数归零。" ]
+    }, {
+      "key" : "scale_id",
+      "title" : "静音画面中的 SCALE ID",
+      "items" : [ "画面显示 SCALE ID 为 S42。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "quality",
+  "span" : 300,
+  "question" : "Q1",
+  "kind" : "fact",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 727,
+  "answer" : {
+    "title" : "每批样品抽查数量",
+    "conclusions" : [ "每批抽查八件样品。" ],
+    "evidence" : [ {
+      "timestampMs" : 30000,
+      "source" : "ASR",
+      "content" : "每批抽查八件样品，先记录样品编号，再记录重量。",
+      "claim" : "每批抽查八件样品。",
+      "evidenceId" : null,
+      "endMs" : null
+    } ],
+    "suggestions" : [ "按每批八件执行抽查，并同步记录样品编号和重量。" ],
+    "sections" : [ {
+      "key" : "sampling_quantity",
+      "title" : "抽查数量",
+      "items" : [ "每批抽查八件样品。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "quality",
+  "span" : 300,
+  "question" : "Q2",
+  "kind" : "cross",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 745,
+  "answer" : {
+    "title" : "不合格样品放置与复测不合格处置",
+    "conclusions" : [ "质检发现不合格样品时，应把样品放入红色周转盒。", "复测仍不合格时，由组长登记批次，最后送到退货区。" ],
+    "evidence" : [ {
+      "timestampMs" : 90000,
+      "source" : "ASR",
+      "content" : "发现不合格样品时，把样品放进红色周转盒。",
+      "claim" : "质检发现不合格样品时，应把样品放入红色周转盒。",
+      "evidenceId" : null,
+      "endMs" : null
+    }, {
+      "timestampMs" : 210000,
+      "source" : "ASR",
+      "content" : "复测仍不合格时，由组长登记批次，送到退货区。",
+      "claim" : "复测仍不合格时，由组长登记批次，最后送到退货区。",
+      "evidenceId" : null,
+      "endMs" : null
+    } ],
+    "suggestions" : [ "在红色周转盒上明确标识“不合格待复测”，避免与正常样品混放。", "复测仍不合格的样品按批次登记后送至退货区，并保留复测单供交班核对。" ],
+    "sections" : [ {
+      "key" : "nonconforming_storage",
+      "title" : "不合格样品放置",
+      "items" : [ "质检发现不合格样品时，放入红色周转盒。" ]
+    }, {
+      "key" : "retest_failure_disposition",
+      "title" : "复测仍不合格处置",
+      "items" : [ "由组长登记批次。", "最后送到退货区。" ]
+    }, {
+      "key" : "handover_check",
+      "title" : "交班核对",
+      "items" : [ "交班前提交称重记录和复测单，由下一班核对。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "quality",
+  "span" : 300,
+  "question" : "Q3",
+  "kind" : "ocr",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 748,
+  "answer" : {
+    "title" : "静音模板卡片 REPORT TEMPLATE 编号核对",
+    "conclusions" : [ "静音模板卡片上的 REPORT TEMPLATE 编号是 T9。" ],
+    "evidence" : [ {
+      "timestampMs" : 90000,
+      "source" : "OCR",
+      "content" : "REPORT TEMPLATE T9",
+      "claim" : "静音模板卡片上的 REPORT TEMPLATE 编号是 T9。",
+      "evidenceId" : null,
+      "endMs" : null
+    } ],
+    "suggestions" : [ "如需进一步核对，可回看 60–120 秒片段中的 OCR 原始画面。" ],
+    "sections" : [ {
+      "key" : "answer",
+      "title" : "问题答案",
+      "items" : [ "静音模板卡片上的 REPORT TEMPLATE 编号为 T9。" ]
+    }, {
+      "key" : "evidence_summary",
+      "title" : "证据依据",
+      "items" : [ "在 60–120 秒片段的 OCR 结果中出现“REPORT TEMPLATE T9”。" ]
+    } ]
+  },
+  "error" : null
+}, {
+  "media" : "quality",
+  "span" : 300,
+  "question" : "Q4",
+  "kind" : "mixed",
+  "recalled" : true,
+  "correct" : true,
+  "cited" : true,
+  "passed" : true,
+  "contextChars" : 756,
+  "answer" : {
+    "title" : "质检前电子秤处理与 SCALE ID 核对",
+    "conclusions" : [ "质检开始前应校准电子秤，并把读数归零。", "静音画面上的 SCALE ID 是 S42。" ],
+    "evidence" : [ {
+      "timestampMs" : 0,
+      "source" : "ASR",
+      "content" : "质检开始前，校准电子秤，把读数归零。",
+      "claim" : "质检开始前应校准电子秤，并把读数归零。",
+      "evidenceId" : null,
+      "endMs" : null
+    }, {
+      "timestampMs" : 60000,
+      "source" : "OCR",
+      "content" : "SCALE ID S42",
+      "claim" : "静音画面上的 SCALE ID 是 S42。",
+      "evidenceId" : null,
+      "endMs" : null
+    } ],
+    "suggestions" : [ "开始质检前先确认电子秤已完成校准且读数为零。", "在称重记录中标注 SCALE ID S42，便于后续核对。" ],
+    "sections" : [ {
+      "key" : "precheck_scale",
+      "title" : "质检前电子秤处理",
+      "items" : [ "校准电子秤。", "把电子秤读数归零。" ]
+    }, {
+      "key" : "scale_id",
+      "title" : "静音画面 SCALE ID",
+      "items" : [ "SCALE ID 为 S42。" ]
+    } ]
+  },
+  "error" : null
+} ]

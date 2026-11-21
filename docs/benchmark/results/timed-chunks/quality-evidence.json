@@ -1,0 +1,85 @@
+[ {
+  "startMs" : 8640,
+  "endMs" : 14220,
+  "transcript" : "质检开始前，校准电子秤，把读数归零。",
+  "ocrTexts" : [ ],
+  "evidenceFrames" : [ ],
+  "evidenceId" : "asr-0"
+}, {
+  "startMs" : 46580,
+  "endMs" : 53260,
+  "transcript" : "每批抽查八件样品，先记录样品编号，再记录重量。",
+  "ocrTexts" : [ ],
+  "evidenceFrames" : [ ],
+  "evidenceId" : "asr-1"
+}, {
+  "startMs" : 67000,
+  "endMs" : 81000,
+  "transcript" : "",
+  "ocrTexts" : [ "SCALE ID S42" ],
+  "evidenceFrames" : [ ],
+  "evidenceId" : "ocr-67"
+}, {
+  "startMs" : 81000,
+  "endMs" : 118000,
+  "transcript" : "",
+  "ocrTexts" : [ "WEIGHT RECORD" ],
+  "evidenceFrames" : [ ],
+  "evidenceId" : "ocr-81"
+}, {
+  "startMs" : 90620,
+  "endMs" : 96720,
+  "transcript" : "发现不合格样品时，把样品放进红色周转盒。",
+  "ocrTexts" : [ ],
+  "evidenceFrames" : [ ],
+  "evidenceId" : "asr-2"
+}, {
+  "startMs" : 118000,
+  "endMs" : 132000,
+  "transcript" : "",
+  "ocrTexts" : [ "REPORT TEMPLATE T9" ],
+  "evidenceFrames" : [ ],
+  "evidenceId" : "ocr-118"
+}, {
+  "startMs" : 132000,
+  "endMs" : 210000,
+  "transcript" : "",
+  "ocrTexts" : [ "INSPECTION CHECK" ],
+  "evidenceFrames" : [ ],
+  "evidenceId" : "ocr-132"
+}, {
+  "startMs" : 147560,
+  "endMs" : 155260,
+  "transcript" : "复测合格之后，在系统里选择解除隔离，然后放回正常货架。",
+  "ocrTexts" : [ ],
+  "evidenceFrames" : [ ],
+  "evidenceId" : "asr-3"
+}, {
+  "startMs" : 188620,
+  "endMs" : 195120,
+  "transcript" : "复测仍不合格时，由组长登记批次，送到退货区。",
+  "ocrTexts" : [ ],
+  "evidenceFrames" : [ ],
+  "evidenceId" : "asr-4"
+}, {
+  "startMs" : 210000,
+  "endMs" : 224000,
+  "transcript" : "",
+  "ocrTexts" : [ "BATCH LABEL B31" ],
+  "evidenceFrames" : [ ],
+  "evidenceId" : "ocr-210"
+}, {
+  "startMs" : 224000,
+  "endMs" : 254000,
+  "transcript" : "",
+  "ocrTexts" : [ "SHIFT CHECK" ],
+  "evidenceFrames" : [ ],
+  "evidenceId" : "ocr-224"
+}, {
+  "startMs" : 229600,
+  "endMs" : 235780,
+  "transcript" : "交班前要提交称重记录和复测单，由下一班核对。",
+  "ocrTexts" : [ ],
+  "evidenceFrames" : [ ],
+  "evidenceId" : "asr-5"
+} ]

@@ -2,7 +2,23 @@
 
 这里是对 **DoVideoAI 解析链路**的可复现测量：跑批脚本、原始数据、指标定义与结论。
 
-所有数据来自现有 HTTP 接口 / 日志 / 数据库，**没有修改产品代码**。
+下方的 DoVideoAI 基准数据来自现有 HTTP 接口、日志和数据库。
+
+## ViewAI 句段分块对照
+
+[标注清单](timed-chunk-cases.json)记录 3 份合成视频的口播、画面切换、12 道题和必需证据。使用已安装普通话语音的 Windows 和 FFmpeg 生成 MP4。Maven 测试使用项目已有的百炼与模型环境变量，识别时需要配置中文和英文 Tesseract 语言包。
+
+```powershell
+# 仓库根目录
+python docs/benchmark/build-timed-chunk-fixtures.py --output server/target/timed-chunk-benchmark --ffmpeg ffmpeg
+Set-Location server
+mvn '-Dviewai.eval.timed.dir=target/timed-chunk-benchmark' '-Dviewai.eval.timed.ffmpeg=ffmpeg' '-Dtest=TimedChunkBenchmarkTest#freezeEvidence' test
+mvn '-Dviewai.eval.timed.dir=target/timed-chunk-benchmark' '-Dtest=TimedChunkBenchmarkTest#compareFrozenEvidence' test
+```
+
+`freezeEvidence` 从 MP4 整段抽轨，实际运行 Filetrans，并在已知切换帧运行 Tesseract。`compareFrozenEvidence` 复用冻结证据，使用项目的分块、摘要、Embedding、证据排序与 Executor。每题固定检索意图、Top 3 和上下文预算。对照组把同一证据回填到旧的分钟桶和五分钟 chunk。该组衡量旧分组结构，旧 ASR 识别误差不计入本轮差异。
+
+输出 `server/target/timed-chunk-benchmark/timed-chunk-results.json`，包含逐题答案、引用、证据召回和送给模型的上下文 JSON 字符数。每题答案命中人工标注的必需事实、且引用覆盖必需证据才计通过。此对照使用单轮 Executor 和本地向量相似度，便于隔离分块差异。完整 Agent 循环、Qdrant 和全链路延迟另有项目验收。
 
 ## 一页结论
 

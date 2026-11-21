@@ -1,0 +1,85 @@
+[ {
+  "startMs" : 2580,
+  "endMs" : 8820,
+  "transcript" : "入库时先扫码，扫码失败的货箱搬到人工复核区。",
+  "ocrTexts" : [ ],
+  "evidenceFrames" : [ ],
+  "evidenceId" : "asr-0"
+}, {
+  "startMs" : 13620,
+  "endMs" : 21180,
+  "transcript" : "扫码通过以后，要检查外包装，破损箱必须重新包装。",
+  "ocrTexts" : [ ],
+  "evidenceFrames" : [ ],
+  "evidenceId" : "asr-1"
+}, {
+  "startMs" : 25600,
+  "endMs" : 32040,
+  "transcript" : "重新包装后贴上蓝色标签，再录入新的货箱编号。",
+  "ocrTexts" : [ ],
+  "evidenceFrames" : [ ],
+  "evidenceId" : "asr-2"
+}, {
+  "startMs" : 37620,
+  "endMs" : 44340,
+  "transcript" : "冷藏商品单独核对温度，正常货物送往普通货架。",
+  "ocrTexts" : [ ],
+  "evidenceFrames" : [ ],
+  "evidenceId" : "asr-3"
+}, {
+  "startMs" : 51580,
+  "endMs" : 57920,
+  "transcript" : "任何重复编号都要暂停入库，并核对系统里的订单。",
+  "ocrTexts" : [ ],
+  "evidenceFrames" : [ ],
+  "evidenceId" : "asr-4"
+}, {
+  "startMs" : 77620,
+  "endMs" : 83820,
+  "transcript" : "纸质记录应在当天交给库房主管，再由主管签名。",
+  "ocrTexts" : [ ],
+  "evidenceFrames" : [ ],
+  "evidenceId" : "asr-5"
+}, {
+  "startMs" : 93000,
+  "endMs" : 108000,
+  "transcript" : "",
+  "ocrTexts" : [ "COLD RACK R12" ],
+  "evidenceFrames" : [ ],
+  "evidenceId" : "ocr-93"
+}, {
+  "startMs" : 108000,
+  "endMs" : 123000,
+  "transcript" : "",
+  "ocrTexts" : [ "RETURN BAY R18" ],
+  "evidenceFrames" : [ ],
+  "evidenceId" : "ocr-108"
+}, {
+  "startMs" : 123000,
+  "endMs" : 154000,
+  "transcript" : "",
+  "ocrTexts" : [ "STORAGE MAP" ],
+  "evidenceFrames" : [ ],
+  "evidenceId" : "ocr-123"
+}, {
+  "startMs" : 135560,
+  "endMs" : 141080,
+  "transcript" : "完成签名后，由当班人员锁定当天清单。",
+  "ocrTexts" : [ ],
+  "evidenceFrames" : [ ],
+  "evidenceId" : "asr-6"
+}, {
+  "startMs" : 154000,
+  "endMs" : 188000,
+  "transcript" : "",
+  "ocrTexts" : [ "DAILY CHECKLIST" ],
+  "evidenceFrames" : [ ],
+  "evidenceId" : "ocr-154"
+}, {
+  "startMs" : 166620,
+  "endMs" : 173360,
+  "transcript" : "对账结束后，导出入库差异明细，保留原始扫码记录。",
+  "ocrTexts" : [ ],
+  "evidenceFrames" : [ ],
+  "evidenceId" : "asr-7"
+} ]

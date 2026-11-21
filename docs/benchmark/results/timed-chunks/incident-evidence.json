@@ -1,0 +1,85 @@
+[ {
+  "startMs" : 4580,
+  "endMs" : 13020,
+  "transcript" : "本次演练模拟订单系统的延迟告警，请先确认影响的是订单查询。",
+  "ocrTexts" : [ ],
+  "evidenceFrames" : [ ],
+  "evidenceId" : "asr-0"
+}, {
+  "startMs" : 30600,
+  "endMs" : 37480,
+  "transcript" : "告警触发后，第一步是冻结发布，保留当时的错误日志。",
+  "ocrTexts" : [ ],
+  "evidenceFrames" : [ ],
+  "evidenceId" : "asr-1"
+}, {
+  "startMs" : 61580,
+  "endMs" : 68100,
+  "transcript" : "排查时先检查数据库的连接池，再查看应用服务器。",
+  "ocrTexts" : [ ],
+  "evidenceFrames" : [ ],
+  "evidenceId" : "asr-2"
+}, {
+  "startMs" : 82000,
+  "endMs" : 92000,
+  "transcript" : "",
+  "ocrTexts" : [ "ALERT CODE Q7" ],
+  "evidenceFrames" : [ ],
+  "evidenceId" : "ocr-82"
+}, {
+  "startMs" : 92000,
+  "endMs" : 227000,
+  "transcript" : "",
+  "ocrTexts" : [ "INCIDENT NOTES" ],
+  "evidenceFrames" : [ ],
+  "evidenceId" : "ocr-92"
+}, {
+  "startMs" : 108600,
+  "endMs" : 116180,
+  "transcript" : "确认异常版本后，使用上一个稳定版本回滚，禁止继续扩容。",
+  "ocrTexts" : [ ],
+  "evidenceFrames" : [ ],
+  "evidenceId" : "asr-3"
+}, {
+  "startMs" : 158540,
+  "endMs" : 167540,
+  "transcript" : "回滚以后，观察订单查询是否恢复。错误率恢复后也不能马上恢复发布。",
+  "ocrTexts" : [ ],
+  "evidenceFrames" : [ ],
+  "evidenceId" : "asr-4"
+}, {
+  "startMs" : 205540,
+  "endMs" : 213120,
+  "transcript" : "恢复发布前必须连续观察二十分钟，确认查询延迟保持稳定。",
+  "ocrTexts" : [ ],
+  "evidenceFrames" : [ ],
+  "evidenceId" : "asr-5"
+}, {
+  "startMs" : 227000,
+  "endMs" : 239000,
+  "transcript" : "",
+  "ocrTexts" : [ "OWNER TEAM ORION" ],
+  "evidenceFrames" : [ ],
+  "evidenceId" : "ocr-227"
+}, {
+  "startMs" : 239000,
+  "endMs" : 342000,
+  "transcript" : "",
+  "ocrTexts" : [ "RECOVERY STATUS" ],
+  "evidenceFrames" : [ ],
+  "evidenceId" : "ocr-239"
+}, {
+  "startMs" : 257660,
+  "endMs" : 264240,
+  "transcript" : "演练由值班负责人确认结束，确认后才可以恢复发布。",
+  "ocrTexts" : [ ],
+  "evidenceFrames" : [ ],
+  "evidenceId" : "asr-6"
+}, {
+  "startMs" : 300620,
+  "endMs" : 307100,
+  "transcript" : "结尾要把时间线与回滚记录归档，交给下一班值守。",
+  "ocrTexts" : [ ],
+  "evidenceFrames" : [ ],
+  "evidenceId" : "asr-7"
+} ]
