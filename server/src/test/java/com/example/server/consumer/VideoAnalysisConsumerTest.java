@@ -6,6 +6,8 @@ import com.example.server.utils.AnalysisTaskKeys;
 import org.apache.rocketmq.spring.core.RocketMQTemplate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -38,6 +40,29 @@ class VideoAnalysisConsumerTest {
         when(values.increment(anyString())).thenReturn(1L);
         consumer = new VideoAnalysisConsumer(ai, redisson, redis, checkpoints, mq,
                 mock(FailedAnalysisTaskService.class), media, events, "dead-letter");
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void incompleteModelResponseFailsAnalysisWithoutRedelivery(boolean retryable) {
+        when(media.exists(7L)).thenReturn(true);
+        var failure = new ModelCompletionPolicy.IncompleteResponseException(retryable);
+        doAnswer(call -> {
+            assertTrue(ModelCompletionPolicy.isRequired());
+            throw new IllegalStateException("analysis failed", failure);
+        }).when(ai).asyncAnalyze(7L, "goal", AnalysisMode.GENERAL);
+
+        assertDoesNotThrow(() -> consumer.onMessage(new AnalysisTaskMsg(
+                7L, AnalysisTaskMsg.START_ANALYSIS, "hash", "goal")));
+
+        verify(checkpoints).saveStage(7L, "goal", AnalysisMode.GENERAL, TaskStage.FAILED);
+        verify(events).publishAnalysis(eq(7L), eq("goal"), eq(AnalysisMode.GENERAL),
+                argThat(status -> status.state() == TaskStatus.State.FAILED), eq(TaskStage.FAILED));
+        verify(events, never()).publishAnalysis(anyLong(), anyString(), any(),
+                argThat(status -> status.state() == TaskStatus.State.COMPLETED), any());
+        verify(values, never()).set(anyString(), anyString(), any(java.time.Duration.class));
+        verifyNoInteractions(mq);
+        assertFalse(ModelCompletionPolicy.isRequired());
     }
 
     @Test

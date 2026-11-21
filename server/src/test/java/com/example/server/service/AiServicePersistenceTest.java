@@ -8,17 +8,81 @@ import com.example.server.service.mode.ModeRegistry;
 import com.example.server.utils.DeepSeekUtils;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.redisson.api.RedissonClient;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.ListOperations;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 class AiServicePersistenceTest {
+    @ParameterizedTest
+    @CsvSource({"true,true", "true,false", "false,true", "false,false"})
+    void incompleteFollowUpFailsWithoutWritingSuccessfulHistory(boolean retryable, boolean duringRetrieval) {
+        AgentCheckpointService checkpoints = mock(AgentCheckpointService.class);
+        when(checkpoints.loadContext(7L)).thenReturn(new VideoContext("source", "goal", List.of()));
+        AgentLoopService loop = mock(AgentLoopService.class);
+        when(loop.executeWithinBudget(any())).thenAnswer(call -> call.<Supplier<?>>getArgument(0).get());
+        StringRedisTemplate redis = mock(StringRedisTemplate.class);
+        @SuppressWarnings("unchecked")
+        ListOperations<String, String> history = mock(ListOperations.class);
+        when(redis.opsForList()).thenReturn(history);
+        DeepSeekUtils model = mock(DeepSeekUtils.class);
+        var failure = new ModelCompletionPolicy.IncompleteResponseException(retryable);
+        when(model.chatWithTools(anyString(), anyString(), anyString(), anyList(), any(), anyInt()))
+                .thenAnswer(call -> {
+                    assertTrue(ModelCompletionPolicy.isRequired());
+                    if (duringRetrieval) throw new IllegalStateException("tool search failed", failure);
+                    return "evidence";
+                });
+        if (!duringRetrieval) when(loop.run(eq(7L), any(VideoContext.class), any())).thenThrow(failure);
+        AiService service = new AiService(mock(MediaFileMapper.class), mock(VideoContextService.class),
+                mock(LongVideoContextService.class), loop, checkpoints, mock(AgentTelemetry.class),
+                mock(MediaService.class), mock(TaskEventService.class), mock(RedissonClient.class), redis,
+                mock(ModeRegistry.class), model, new ObjectMapper());
+
+        assertSame(failure, assertThrows(ModelCompletionPolicy.IncompleteResponseException.class,
+                () -> service.followUp(7L, "goal", "question")));
+
+        verify(loop, times(duringRetrieval ? 0 : 1)).run(eq(7L), any(VideoContext.class), any());
+        verify(history, never()).rightPush(anyString(), anyString());
+        assertFalse(ModelCompletionPolicy.isRequired());
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void incompleteAnalysisWritesFailureWithoutPersistingASummary(boolean retryable) {
+        MediaFileMapper mapper = mock(MediaFileMapper.class);
+        MediaFile media = new MediaFile();
+        media.setId(7L);
+        when(mapper.selectById(7L)).thenReturn(media);
+        AgentCheckpointService checkpoints = mock(AgentCheckpointService.class);
+        when(checkpoints.loadContext(7L)).thenReturn(new VideoContext("source", "goal", List.of()));
+        AgentLoopService loop = mock(AgentLoopService.class);
+        var failure = new ModelCompletionPolicy.IncompleteResponseException(retryable);
+        when(loop.run(eq(7L), any(VideoContext.class), any())).thenThrow(failure);
+        AiService service = new AiService(mapper, mock(VideoContextService.class),
+                mock(LongVideoContextService.class), loop, checkpoints, mock(AgentTelemetry.class),
+                mock(MediaService.class), mock(TaskEventService.class), mock(RedissonClient.class),
+                mock(StringRedisTemplate.class), mock(ModeRegistry.class), mock(DeepSeekUtils.class), new ObjectMapper());
+
+        var error = assertThrows(IllegalStateException.class,
+                () -> service.asyncAnalyze(7L, "goal", AnalysisMode.GENERAL));
+
+        assertSame(failure, ModelCompletionPolicy.findFailure(error));
+        verify(checkpoints).saveFailure(7L, "goal", AnalysisMode.GENERAL, TaskStage.AGENT_LOOP, failure);
+        verify(mapper, never()).updateById(any(MediaFile.class));
+        verify(mapper, never()).update(any(), any());
+    }
+
     @Test
     void replayingOwnResultPreservesTheOriginalEvidenceFrameReferences() {
         MediaFileMapper mapper = mock(MediaFileMapper.class);

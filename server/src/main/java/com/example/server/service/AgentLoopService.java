@@ -416,6 +416,7 @@ public class AgentLoopService {
             }
             return revisedPlan;
         } catch (RuntimeException e) {
+            ModelCompletionPolicy.propagateFailure(e);
             telemetry.incrementCurrent("planRevisionFallbacks", 1);
             log.warn("agent_replan_failed mediaId={}, fallback to current plan", mediaId, e);
             return currentPlan;

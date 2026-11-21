@@ -8,6 +8,9 @@ import com.example.server.dto.VideoContext;
 import com.example.server.dto.VideoRetrievalIntent;
 import com.example.server.service.AgentExecutionBudget;
 import com.example.server.service.AgentTelemetry;
+import com.example.server.service.ModelCompletionPolicy;
+import com.example.server.service.ModelCompletionPolicy.IncompleteResponseException;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.langchain4j.agent.tool.ToolExecutionRequest;
 import dev.langchain4j.agent.tool.ToolSpecification;
@@ -23,6 +26,7 @@ import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.chat.request.ChatRequest;
 import dev.langchain4j.model.chat.response.ChatResponse;
 import dev.langchain4j.model.openai.OpenAiChatModel;
+import dev.langchain4j.model.openai.OpenAiChatResponseMetadata;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
@@ -415,6 +419,7 @@ public class DeepSeekUtils {
                 boolean retriable = isRetriableModelFailure(e);
                 if (!retriable || attempt == MAX_MODEL_ATTEMPTS - 1) {
                     telemetry.failCurrentStage(stage, started);
+                    if (e instanceof IncompleteResponseException) throw e;
                     if (!retriable) {
                         throw new IllegalArgumentException("模型请求不可重试", e);
                     }
@@ -445,7 +450,9 @@ public class DeepSeekUtils {
             throw new RetriableException("模型调用线程池繁忙", e);
         }
         try {
-            return future.get(timeoutMs, TimeUnit.MILLISECONDS);
+            ChatResponse response = future.get(timeoutMs, TimeUnit.MILLISECONDS);
+            requireCompleteResponse(response);
+            return response;
         } catch (TimeoutException e) {
             future.cancel(true);
             if (remainingBudgetMs <= modelTimeoutMs) {
@@ -462,6 +469,24 @@ public class DeepSeekUtils {
             if (cause instanceof RuntimeException runtimeException) throw runtimeException;
             throw new IllegalStateException("模型调用失败", cause);
         }
+    }
+
+    private void requireCompleteResponse(ChatResponse response) {
+        if (!ModelCompletionPolicy.isRequired() || response == null
+                || !(response.metadata() instanceof OpenAiChatResponseMetadata metadata)
+                || metadata.rawHttpResponse() == null || metadata.rawHttpResponse().body() == null) {
+            return;
+        }
+        // LangChain4j 1.16.3 maps both DeepSeek-specific reasons to a null FinishReason.
+        String reason;
+        try {
+            reason = objectMapper.readTree(metadata.rawHttpResponse().body())
+                    .path("choices").path(0).path("finish_reason").asText();
+        } catch (JsonProcessingException e) {
+            return;
+        }
+        if ("aborted".equals(reason)) throw new IncompleteResponseException(false);
+        if ("insufficient_system_resource".equals(reason)) throw new IncompleteResponseException(true);
     }
 
     /**
@@ -532,6 +557,7 @@ public class DeepSeekUtils {
                 boolean retriable = isRetriableModelFailure(e);
                 if (!retriable || attempt == MAX_MODEL_ATTEMPTS - 1) {
                     telemetry.failCurrentStage(stage, started);
+                    if (e instanceof IncompleteResponseException) throw e;
                     if (!retriable) {
                         throw new IllegalArgumentException("模型请求不可重试", e);
                     }
@@ -546,6 +572,7 @@ public class DeepSeekUtils {
     private boolean isRetriableModelFailure(Throwable error) {
         Throwable current = error;
         for (int depth = 0; current != null && depth < MAX_CAUSE_DEPTH; depth++) {
+            if (current instanceof IncompleteResponseException failure) return failure.retryable();
             if (current instanceof NonRetriableException) return false;
             if (current instanceof RetriableException) return true;
             if (current instanceof HttpException httpException) {

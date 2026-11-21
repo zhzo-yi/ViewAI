@@ -10,6 +10,7 @@ import com.example.server.service.AgentCheckpointService;
 import com.example.server.service.AgentLoopService;
 import com.example.server.service.FailedAnalysisTaskService;
 import com.example.server.service.MediaService;
+import com.example.server.service.ModelCompletionPolicy;
 import com.example.server.service.TaskEventService;
 import com.example.server.utils.AnalysisTaskKeys;
 import org.apache.rocketmq.spring.annotation.RocketMQMessageListener;
@@ -157,7 +158,9 @@ public class VideoAnalysisConsumer implements RocketMQListener<AnalysisTaskMsg> 
                 }
             }
             saveStage(mediaId, msg.getUserGoal(), mode, TaskStage.CONSUMING);
-            aiService.asyncAnalyze(mediaId, msg.getUserGoal(), mode);
+            try (var ignored = ModelCompletionPolicy.open(!msg.isRevision())) {
+                aiService.asyncAnalyze(mediaId, msg.getUserGoal(), mode);
+            }
             if (msg.isRevision()) {
                 checkpointService.completeStagedRevision(mediaId, msg.getUserGoal(), mode);
             }
@@ -185,6 +188,14 @@ public class VideoAnalysisConsumer implements RocketMQListener<AnalysisTaskMsg> 
             log.warn("video_analysis_budget_exhausted mediaId={} reason={}", mediaId, e.getMessage());
             return;
         } catch (Exception e) {
+            var modelFailure = ModelCompletionPolicy.findFailure(e);
+            if (modelFailure != null) {
+                saveStage(mediaId, msg.getUserGoal(), mode, TaskStage.FAILED);
+                taskEventService.publishAnalysis(mediaId, msg.getUserGoal(), mode,
+                        TaskStatus.of(TaskStatus.State.FAILED, modelFailure.getMessage()), TaskStage.FAILED);
+                log.warn("video_analysis_model_incomplete mediaId={} reason={}", mediaId, modelFailure.getMessage());
+                return;
+            }
             // 参数非法、资源不存在、越权这类失败重投多少次都一样，直接收敛到失败台账，
             // 不再浪费两轮完整的 ASR + LLM 流水线。
             boolean permanent = isPermanentFailure(e);

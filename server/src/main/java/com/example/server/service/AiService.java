@@ -296,7 +296,7 @@ public class AiService {
 
         String traceId = telemetry.start(mediaId, question, resolvedMode);
         telemetry.bind(traceId);
-        try {
+        try (var ignored = ModelCompletionPolicy.open(true)) {
             return agentLoopService.executeWithinBudget(() -> {
                 AgentState previous = originalGoal == null
                         ? null : checkpointService.loadResult(mediaId, originalGoal, resolvedMode);
@@ -497,6 +497,7 @@ public class AiService {
         } catch (AgentExecutionBudget.DeadlineExceededException e) {
             throw e;
         } catch (Exception e) {
+            ModelCompletionPolicy.propagateFailure(e);
             log.warn("Function Calling 检索证据失败，跳过增强检索 mediaId={}", mediaId, e);
             return "";
         }

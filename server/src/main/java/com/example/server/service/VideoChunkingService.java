@@ -67,6 +67,7 @@ public class VideoChunkingService {
         try {
             return deepSeekUtils.summarizeChunk(segments);
         } catch (RuntimeException e) {
+            ModelCompletionPolicy.propagateFailure(e);
             telemetry.incrementCurrent("summaryFallbacks", 1);
             String rawText = segments.stream()
                     .map(segment -> segment.transcript() + " "

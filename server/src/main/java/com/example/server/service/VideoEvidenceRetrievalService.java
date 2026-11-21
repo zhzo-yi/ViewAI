@@ -202,6 +202,7 @@ public class VideoEvidenceRetrievalService {
             VideoRetrievalIntent intent = deepSeekUtils.planRetrieval(goal);
             if (!intent.semanticQuery().isBlank()) return intent;
         } catch (RuntimeException e) {
+            ModelCompletionPolicy.propagateFailure(e);
             telemetry.incrementCurrent("retrievalIntentFallbacks", 1);
         }
         return new VideoRetrievalIntent(goal, fallbackTerms(goal), fallbackTerms(goal));
