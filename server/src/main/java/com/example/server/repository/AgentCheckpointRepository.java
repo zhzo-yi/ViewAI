@@ -13,6 +13,8 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 
 /** MySQL 保存恢复真源，Redis 只承担热数据读取。 */
 @Repository
@@ -65,6 +67,19 @@ public class AgentCheckpointRepository {
         String persisted = checkpointMapper.findStage(mediaId, checkpointName);
         if (persisted != null) cacheStage(redisKey, persisted);
         return TaskStage.from(persisted);
+    }
+
+    public <T> List<T> readByPrefix(Long mediaId, String prefix, Class<T> type) {
+        var result = new ArrayList<T>();
+        for (String payload : checkpointMapper.findPayloadsByPrefix(mediaId, prefix)) {
+            if (payload == null) continue;
+            try {
+                result.add(objectMapper.readValue(payload, type));
+            } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+                log.warn("agent_checkpoint_cleanup_payload_invalid mediaId={} prefix={}", mediaId, prefix, e);
+            }
+        }
+        return result;
     }
 
     @Transactional

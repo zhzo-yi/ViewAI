@@ -355,7 +355,9 @@
           <div v-else>
             <div v-if="sidebar.type === 'ai'">
               <p v-if="sidebar.error" class="inline-error" role="alert">{{ sidebar.error }}</p>
+              <p v-if="sidebar.reanalyzing" role="status">{{ sidebar.statusMessage }}</p>
               <div class="result-actions">
+                <button v-if="!DEMO_MODE" type="button" :disabled="sidebar.reanalyzing || sidebar.followUpLoading" @click="reanalyze">重新分析</button>
                 <button type="button" @click="startNewAnalysis">更换产物</button>
                 <button type="button" :disabled="!sidebar.content" @click="copyResult">复制结果</button>
                 <button type="button" :disabled="!sidebar.content" @click="downloadResult">导出 Markdown</button>
@@ -389,6 +391,10 @@
                 </div>
               </div>
               <div class="markdown-content" v-html="renderedMarkdown" @click="seekEvidence"></div>
+              <details v-if="sidebar.previousResult">
+                <summary>查看上次分析</summary>
+                <div class="markdown-content" v-html="renderMarkdown(sidebar.previousResult)" @click="seekEvidence"></div>
+              </details>
               <details v-if="sidebar.plan?.tasks?.length || traceStages.length" class="agent-inspector">
                 <summary>分析详情</summary>
                 <div class="agent-inspector-content">
@@ -522,6 +528,7 @@ import {
 import { DEMO_ITEM } from './demoData'
 import { createTaskStreams } from './taskEvents'
 import { useAnalysisWorkspace } from './useAnalysisWorkspace'
+import { renderMarkdown } from './markdown.js'
 
 // --- 变量定义 ---
 const DEMO_MODE = new URLSearchParams(window.location.search).has('demo')
@@ -956,6 +963,7 @@ const {
   closeSidebar,
   openAgent,
   submitAgent,
+  reanalyze,
   startNewAnalysis,
   showDemoResult,
   startPlanEdit,

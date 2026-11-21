@@ -75,7 +75,12 @@ public class AgentLoopService {
      */
     public AgentState run(Long mediaId, VideoContext context, ModeProfile profile) {
         validateContext(context);
-        return executeWithinBudget(() -> runWithinBudget(mediaId, context, profile));
+        return executeWithinBudget(() -> runWithinBudget(mediaId, context, profile, mediaId));
+    }
+
+    public AgentState runCandidate(Long mediaId, VideoContext context, ModeProfile profile) {
+        validateContext(context);
+        return executeWithinBudget(() -> runWithinBudget(mediaId, context, profile, null));
     }
 
     /**
@@ -94,10 +99,10 @@ public class AgentLoopService {
         }
     }
 
-    private AgentState runWithinBudget(Long mediaId, VideoContext context, ModeProfile profile) {
+    private AgentState runWithinBudget(Long mediaId, VideoContext context, ModeProfile profile, Long checkpointMediaId) {
         long runStartedNanos = System.nanoTime();
-        AgentState savedState = mediaId == null ? null
-                : checkpointService.loadCriticState(mediaId, context.userGoal(), modeOf(profile));
+        AgentState savedState = checkpointMediaId == null ? null
+                : checkpointService.loadCriticState(checkpointMediaId, context.userGoal(), modeOf(profile));
         boolean terminalCheckpoint = savedState != null && savedState.result() != null
                 && savedState.critique() != null
                 && (savedState.round() >= maxRounds || savedState.critique().passed());
@@ -115,7 +120,7 @@ public class AgentLoopService {
         }
 
         VideoContext relevantContext = longVideoContextService.selectRelevant(mediaId, context);
-        AgentState.AgentPlan plan = resolvePlan(mediaId, relevantContext, savedState, profile);
+        AgentState.AgentPlan plan = resolvePlan(checkpointMediaId, relevantContext, savedState, profile);
         checkBudget(runStartedNanos, "Planner");
         if (mediaId != null) {
             taskEventService.publishAnalysis(mediaId, relevantContext.userGoal(), modeOf(profile),
@@ -128,7 +133,7 @@ public class AgentLoopService {
         if (state.critique() != null && !state.critique().passed()) {
             relevantContext = contextForRetry(
                     mediaId, context, relevantContext, state.critique(), profile);
-            plan = revisePlanForRetry(mediaId, relevantContext, plan, state.critique(), profile);
+            plan = revisePlanForRetry(checkpointMediaId, relevantContext, plan, state.critique(), profile);
         }
 
         // Executor 草稿已经落盘时，MQ 重试直接从 Critic 接着走，避免重复生成整份产物。
@@ -139,23 +144,23 @@ public class AgentLoopService {
             if (!state.critique().passed() && state.round() < maxRounds) {
                 relevantContext = contextForRetry(
                         mediaId, context, relevantContext, state.critique(), profile);
-                plan = revisePlanForRetry(mediaId, relevantContext, plan, state.critique(), profile);
+                plan = revisePlanForRetry(checkpointMediaId, relevantContext, plan, state.critique(), profile);
             }
         }
 
         for (int round = state.round() + 1; round <= maxRounds; round++) {
             checkBudget(runStartedNanos, "Agent Round " + round);
             state = executeRound(
-                    mediaId, relevantContext, plan, state.critique(), round, runStartedNanos, profile);
+                    checkpointMediaId, relevantContext, plan, state.critique(), round, runStartedNanos, profile);
             if (state.critique().passed()) break;
             if (round < maxRounds) {
                 relevantContext = contextForRetry(
                         mediaId, context, relevantContext, state.critique(), profile);
-                plan = revisePlanForRetry(mediaId, relevantContext, plan, state.critique(), profile);
+                plan = revisePlanForRetry(checkpointMediaId, relevantContext, plan, state.critique(), profile);
             }
         }
         validateResult(state.result(), profile);
-        if (mediaId != null) checkpointService.saveResult(mediaId, state, modeOf(profile));
+        if (checkpointMediaId != null) checkpointService.saveResult(checkpointMediaId, state, modeOf(profile));
         return state;
     }
 
@@ -194,6 +199,7 @@ public class AgentLoopService {
         publishStage(mediaId, context.userGoal(), modeOf(profile),
                 "Executor 正在按计划生成结构化产物", TaskStage.EXECUTOR_STARTED);
         AnalysisResult result = deepSeekUtils.execute(context, plan, previousCritique, executeInstruction(profile));
+        if (context.version() != null) result = evidenceVerificationService.resolveTimedCitations(context, result);
         AgentState draft = new AgentState(context.userGoal(), plan, result, null, round);
         if (mediaId != null) {
             checkpointService.saveExecutionState(mediaId, draft, modeOf(profile));

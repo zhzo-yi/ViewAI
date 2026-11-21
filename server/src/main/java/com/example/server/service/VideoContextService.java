@@ -4,6 +4,7 @@ import com.example.server.dto.VideoContext;
 import com.example.server.dto.TranscriptSegment;
 import com.example.server.utils.MinioUtils;
 import com.example.server.utils.OcrUtils;
+import com.example.server.service.media.TimedMediaAsr;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
@@ -44,7 +45,7 @@ public class VideoContextService {
     private static final String EVIDENCE_OBJECT_PREFIX = "evidence-frames";
     private static final long SEGMENT_MS = 60_000L;
     private static final long FALLBACK_FRAME_INTERVAL_MS = 30_000L;
-    private static final Pattern PTS_TIME = Pattern.compile("pts_time:([0-9.]+)");
+    private static final Pattern PTS_TIME = Pattern.compile("pts_time:(-?[0-9.]+(?:[eE][+-]?[0-9]+)?)");
 
     private final SegmentedTranscriptionService transcriptionService;
     private final OcrUtils ocrUtils;
@@ -52,19 +53,21 @@ public class VideoContextService {
     private final ThreadPoolTaskExecutor asrExecutor;
     private final ThreadPoolTaskExecutor ocrExecutor;
     private final AgentTelemetry telemetry;
+    private final TimedMediaAsr timedAsr;
 
     public VideoContextService(SegmentedTranscriptionService transcriptionService,
                                OcrUtils ocrUtils,
                                MinioUtils minioUtils,
                                @Qualifier("asrExecutor") ThreadPoolTaskExecutor asrExecutor,
                                @Qualifier("ocrExecutor") ThreadPoolTaskExecutor ocrExecutor,
-                               AgentTelemetry telemetry) {
+                               AgentTelemetry telemetry, TimedMediaAsr timedAsr) {
         this.transcriptionService = transcriptionService;
         this.ocrUtils = ocrUtils;
         this.minioUtils = minioUtils;
         this.asrExecutor = asrExecutor;
         this.ocrExecutor = ocrExecutor;
         this.telemetry = telemetry;
+        this.timedAsr = timedAsr;
     }
 
     public VideoContext build(String videoPath, String userGoal) {
@@ -72,6 +75,10 @@ public class VideoContextService {
     }
 
     public VideoContext build(String videoPath, String userGoal, String traceId) {
+        return build(videoPath, userGoal, traceId, null, null);
+    }
+
+    public VideoContext build(String videoPath, String userGoal, String traceId, Long mediaId, String version) {
         String readableVideoPath = minioUtils.readableSource(videoPath);
         Path workDir = Path.of(System.getProperty("java.io.tmpdir"), "video-context-" + UUID.randomUUID());
         List<String> uploadedEvidenceFrames = new CopyOnWriteArrayList<>();
@@ -86,19 +93,43 @@ public class VideoContextService {
             Future<BranchResult<TranscriptSegment>> transcriptFuture = submitBranch(
                     asrExecutor,
                     branchesFinished,
-                    () -> transcriptionService.transcribe(
-                            readableVideoPath, workDir.resolve("audio"), traceId));
+                    () -> {
+                        if (version == null) {
+                            return transcriptionService.transcribe(readableVideoPath, workDir.resolve("audio"), traceId);
+                        }
+                        var result = timedAsr.transcribe(readableVideoPath, workDir.resolve("audio.wav"), mediaId, version);
+                        if (result.warning() != null) throw new MediaEvidenceException(result.warning());
+                        return result.sentences().stream()
+                                .map(sentence -> new TranscriptSegment(sentence.startMs(), sentence.endMs(), sentence.text()))
+                                .toList();
+                    });
             Future<BranchResult<FramePart>> frameFuture = hasVideo
                     ? submitBranch(
                             ocrExecutor,
                             branchesFinished,
                             () -> extractKeyFrames(
-                                    readableVideoPath, workDir.resolve("frames"), traceId, uploadedEvidenceFrames))
+                                    readableVideoPath, workDir.resolve("frames"), traceId, uploadedEvidenceFrames,
+                                    version != null))
                     : CompletableFuture.completedFuture(BranchResult.success(List.of()));
             try {
                 long deadline = System.nanoTime() + TimeUnit.MINUTES.toNanos(60);
                 BranchResult<TranscriptSegment> transcriptResult = awaitBranch(transcriptFuture, deadline);
                 BranchResult<FramePart> frameResult = awaitBranch(frameFuture, deadline);
+                if (version != null) {
+                    long duration = 0;
+                    if (!frameResult.items().isEmpty()) {
+                        try {
+                            duration = mediaDuration(readableVideoPath, workDir);
+                        } catch (InterruptedException e) {
+                            throw e;
+                        } catch (Exception e) {
+                            frameResult = BranchResult.failure(e);
+                            deleteEvidenceFrames(uploadedEvidenceFrames);
+                            uploadedEvidenceFrames.clear();
+                        }
+                    }
+                    return finishTimedContext(videoPath, userGoal, version, transcriptResult, frameResult, duration);
+                }
                 return finishContext(
                         videoPath, userGoal, traceId, transcriptResult, frameResult,
                         uploadedEvidenceFrames, hasVideo);
@@ -113,6 +144,9 @@ public class VideoContextService {
                 cleanupWorkDir = cancelBranches(branchesFinished, transcriptFuture, frameFuture);
                 throw new IllegalStateException("VideoContext 分支执行失败", e.getCause());
             }
+        } catch (MediaEvidenceException e) {
+            deleteEvidenceFrames(uploadedEvidenceFrames);
+            throw e;
         } catch (Exception e) {
             deleteEvidenceFrames(uploadedEvidenceFrames);
             throw new IllegalStateException("VideoContext 构建失败", e);
@@ -122,6 +156,55 @@ public class VideoContextService {
             } else {
                 log.warn("video_context_workdir_retained path={} reason=branch_still_running", workDir);
             }
+        }
+    }
+
+    private long mediaDuration(String source, Path workDir) throws Exception {
+        Path output = workDir.resolve("duration.txt");
+        var process = new ProcessBuilder("ffprobe", "-v", "error", "-show_entries", "format=duration",
+                "-of", "default=noprint_wrappers=1:nokey=1", source)
+                .redirectErrorStream(true).redirectOutput(output.toFile()).start();
+        try {
+            if (!process.waitFor(30, TimeUnit.SECONDS) || process.exitValue() != 0) {
+                throw new IllegalStateException("无法读取媒体时长");
+            }
+            return Math.round(Double.parseDouble(Files.readString(output).trim()) * 1000);
+        } finally {
+            if (process.isAlive()) process.destroyForcibly();
+        }
+    }
+
+    private VideoContext finishTimedContext(String source, String goal, String version,
+                                            BranchResult<TranscriptSegment> asr, BranchResult<FramePart> ocr,
+                                            long durationMs) {
+        var segments = new ArrayList<VideoContext.VideoSegment>();
+        for (int i = 0; i < asr.items().size(); i++) {
+            var sentence = asr.items().get(i);
+            segments.add(new VideoContext.VideoSegment(sentence.startMs(), sentence.endMs(), sentence.text(),
+                    List.of(), List.of(), "asr-" + i));
+        }
+        for (int i = 0; i < ocr.items().size(); i++) {
+            var frame = ocr.items().get(i);
+            long end = i + 1 < ocr.items().size() ? ocr.items().get(i + 1).timestampMs() : durationMs;
+            if (frame.ocrText() != null && !frame.ocrText().isBlank() && frame.timestampMs() < end) {
+                segments.add(new VideoContext.VideoSegment(frame.timestampMs(), end, "", List.of(frame.ocrText()),
+                        List.of(frame.frameName()), "ocr-" + i));
+            }
+        }
+        String warning = !asr.failed() ? null : asr.error() instanceof MediaEvidenceException failure
+                ? failure.getMessage() : "语音转写失败";
+        if (segments.isEmpty()) {
+            String ocrState = ocr.failed() ? "OCR 处理失败" : "OCR 未识别出可用内容";
+            throw new MediaEvidenceException(warning != null ? warning + "，" + ocrState
+                    : ocr.failed() ? ocrState : "未检测到可分析的语音或文字");
+        }
+        segments.sort(Comparator.comparingLong(VideoContext.VideoSegment::startMs));
+        return new VideoContext(source, goal, segments, version, warning);
+    }
+
+    public static final class MediaEvidenceException extends IllegalStateException {
+        public MediaEvidenceException(String message) {
+            super(message);
         }
     }
 
@@ -271,7 +354,7 @@ public class VideoContextService {
     private List<FramePart> extractKeyFrames(String videoPath,
                                              Path frameDir,
                                              String traceId,
-                                             List<String> uploadedEvidenceFrames) throws Exception {
+                                             List<String> uploadedEvidenceFrames, boolean timed) throws Exception {
         Files.createDirectories(frameDir);
         List<Long> timestamps = new ArrayList<>();
         runCommand(List.of(
@@ -287,6 +370,9 @@ public class VideoContextService {
         try (var paths = Files.list(frameDir)) {
             frameFiles = paths.filter(Files::isRegularFile).sorted().toList();
         }
+        if (timed && timestamps.size() != frameFiles.size()) {
+            throw new IllegalStateException("抽帧与时间戳数量不一致");
+        }
 
         List<FramePart> result = new ArrayList<>();
         Long previousHash = null;
@@ -298,6 +384,7 @@ public class VideoContextService {
             }
             previousHash = imageHash;
             long timestampMs = i < timestamps.size() ? timestamps.get(i) : i * FALLBACK_FRAME_INTERVAL_MS;
+            if (timed && timestampMs < 0) continue;
             String ocrText;
             try {
                 telemetry.increment(traceId, "ocrCalls", 1);
@@ -307,6 +394,11 @@ public class VideoContextService {
                 telemetry.increment(traceId, "ocrFrameFailures", 1);
                 log.warn("ocr_frame_failed frame={} timestampMs={}",
                         frameFiles.get(i).getFileName(), timestampMs, e);
+                if (timed) result.add(new FramePart(timestampMs, null, null));
+                continue;
+            }
+            if (timed && ocrText.isBlank()) {
+                result.add(new FramePart(timestampMs, ocrText, null));
                 continue;
             }
             String frameUrl;
@@ -320,12 +412,13 @@ public class VideoContextService {
                 telemetry.increment(traceId, "frameUploadFailures", 1);
                 log.warn("evidence_frame_upload_failed frame={} timestampMs={}",
                         frameFiles.get(i).getFileName(), timestampMs, e);
-                frameUrl = videoPath + "#timestampMs=" + timestampMs;
+                frameUrl = timed ? "#timestampMs=" + timestampMs : videoPath + "#timestampMs=" + timestampMs;
             }
             result.add(new FramePart(timestampMs, ocrText, frameUrl));
         }
-        if (result.isEmpty() && failedFrames > 0) {
-            throw new IllegalStateException("所有 OCR 关键帧均处理失败");
+        if (failedFrames > 0 && result.stream().noneMatch(frame -> frame.ocrText() != null
+                && (!timed || !frame.ocrText().isBlank()))) {
+            throw new IllegalStateException("OCR 处理失败且未得到可用画面文字");
         }
         return result;
     }
@@ -403,7 +496,7 @@ public class VideoContextService {
         if (!line.contains("showinfo")) return;
         Matcher matcher = PTS_TIME.matcher(line);
         if (matcher.find()) {
-            timestamps.add((long) (Double.parseDouble(matcher.group(1)) * 1000));
+            timestamps.add(Math.round(Double.parseDouble(matcher.group(1)) * 1000));
         }
     }
 

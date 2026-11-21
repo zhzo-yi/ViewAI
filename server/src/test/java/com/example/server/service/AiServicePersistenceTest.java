@@ -12,6 +12,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
+import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ListOperations;
@@ -24,6 +25,39 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 class AiServicePersistenceTest {
+    @Test
+    void partialReanalysisReturnsItsOcrButKeepsExistingSpeechVersion() throws Exception {
+        MediaFileMapper mapper = mock(MediaFileMapper.class);
+        MediaFile media = new MediaFile(); media.setId(7L); media.setFilePath("source");
+        when(mapper.selectById(7L)).thenReturn(media);
+        AgentCheckpointService checkpoints = mock(AgentCheckpointService.class);
+        when(checkpoints.loadContext(7L)).thenReturn(new VideoContext("source", "goal", List.of(
+                new VideoContext.VideoSegment(0, 10_000, "旧语音", List.of(), List.of()))));
+        VideoContext candidate = new VideoContext("source", "", List.of(
+                new VideoContext.VideoSegment(2_346, 4_000, "", List.of("参数表"), List.of(), "ocr-0")),
+                "new-job", "语音转写失败");
+        when(checkpoints.loadTimedVersion(7L, "new-job"))
+                .thenReturn(new AgentCheckpointService.TimedVersion(candidate, List.of()));
+        RedissonClient redisson = mock(RedissonClient.class);
+        RLock lock = mock(RLock.class);
+        when(redisson.getLock("analysis:timed-media:7")).thenReturn(lock);
+        AgentLoopService loop = mock(AgentLoopService.class);
+        AiService service = new AiService(mapper, mock(VideoContextService.class), mock(LongVideoContextService.class),
+                loop, checkpoints, mock(AgentTelemetry.class), mock(MediaService.class), mock(TaskEventService.class),
+                redisson, mock(StringRedisTemplate.class), mock(ModeRegistry.class), mock(DeepSeekUtils.class), new ObjectMapper());
+
+        TaskStatus status = service.runTimedAnalysis(7L, "goal", AnalysisMode.GENERAL, "new-job", true);
+
+        assertEquals(TaskStatus.State.COMPLETED, status.state());
+        assertTrue(status.result().contains("语音转写失败"));
+        assertTrue(status.result().contains("参数表"));
+        assertTrue(status.result().contains("#video-t=2.346"));
+        verify(checkpoints).finishTimedJob(7L, "new-job", "goal", AnalysisMode.GENERAL, status);
+        verify(checkpoints, never()).activateTimedVersion(anyLong(), any(), any(), any(), any());
+        verifyNoInteractions(loop);
+        verify(mapper, never()).updateById(any(MediaFile.class));
+        verify(lock).unlock();
+    }
     @ParameterizedTest
     @CsvSource({"true,true", "true,false", "false,true", "false,false"})
     void incompleteFollowUpFailsWithoutWritingSuccessfulHistory(boolean retryable, boolean duringRetrieval) {

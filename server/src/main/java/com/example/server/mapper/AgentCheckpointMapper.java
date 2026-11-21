@@ -6,12 +6,17 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
+import java.util.List;
+
 @Mapper
 public interface AgentCheckpointMapper {
 
     @Select("SELECT payload FROM agent_checkpoints WHERE media_id = #{mediaId} AND checkpoint_key = #{checkpointKey}")
     String findPayload(@Param("mediaId") Long mediaId,
                        @Param("checkpointKey") String checkpointKey);
+
+    @Select("SELECT payload FROM agent_checkpoints WHERE media_id = #{mediaId} AND checkpoint_key LIKE CONCAT(#{prefix}, '%')")
+    List<String> findPayloadsByPrefix(@Param("mediaId") Long mediaId, @Param("prefix") String prefix);
 
     @Select("SELECT stage FROM agent_checkpoints WHERE media_id = #{mediaId} AND checkpoint_key = #{checkpointKey}")
     String findStage(@Param("mediaId") Long mediaId,

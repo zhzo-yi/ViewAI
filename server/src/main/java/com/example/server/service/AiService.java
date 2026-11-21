@@ -151,6 +151,70 @@ public class AiService {
         }
     }
 
+    public TaskStatus runTimedAnalysis(Long mediaId, String goal, AnalysisMode mode, String analysisId,
+                                       boolean reanalyze) throws InterruptedException {
+        var lock = redissonClient.getLock("analysis:timed-media:" + mediaId);
+        lock.lockInterruptibly();
+        try {
+            TaskStatus done = checkpointService.loadTimedJobStatus(mediaId, analysisId);
+            if (done != null) return done;
+            var previous = checkpointService.loadContext(mediaId);
+            if (previous != null && !reanalyze && !analysisId.equals(previous.version())) return null;
+            var mediaFile = mediaFileMapper.selectById(mediaId);
+            if (mediaFile == null) throw new IllegalArgumentException("media does not exist: " + mediaId);
+            String traceId = telemetry.start(mediaId, goal, mode);
+            telemetry.bind(traceId);
+            try {
+                var prepared = checkpointService.loadTimedVersion(mediaId, analysisId);
+                if (prepared == null) {
+                    taskEventService.publishAnalysis(mediaId, goal, mode,
+                            TaskStatus.of(TaskStatus.State.PROCESSING, "正在提取语音和关键画面"), TaskStage.VIDEO_CONTEXT);
+                    var context = videoContextService.build(mediaFile.getFilePath(), goal, traceId, mediaId, analysisId);
+                    prepared = longVideoContextService.prepareTimedVersion(mediaId, context);
+                } else if (!prepared.indexed()) {
+                    prepared = longVideoContextService.indexTimedVersion(mediaId, prepared);
+                }
+                var context = prepared.context().withGoal(goal);
+                var state = context.asrWarning() == null
+                        ? agentLoopService.runCandidate(mediaId, context, modeRegistry.of(mode))
+                        : availableOcrResult(context);
+                boolean keepOld = context.asrWarning() != null && previous != null && !previous.transcriptText().isBlank();
+                TaskStatus status = TaskStatus.completed(state);
+                if (context.asrWarning() != null) {
+                    status = new TaskStatus(TaskStatus.State.COMPLETED,
+                            "> **" + context.asrWarning() + "，以下为已有 OCR 结果。**\n\n" + state.result().toMarkdown(),
+                            context.asrWarning());
+                }
+                if (keepOld) {
+                    status = status.withPreviousResult(checkpointService.loadResult(mediaId, goal, mode));
+                    checkpointService.finishTimedJob(mediaId, analysisId, goal, mode, status);
+                } else {
+                    checkpointService.activateTimedVersion(mediaId, prepared, state, mode, status);
+                    persistResult(mediaFile, state, context.transcriptText());
+                }
+                return status;
+            } catch (VideoContextService.MediaEvidenceException e) {
+                var failed = TaskStatus.of(TaskStatus.State.FAILED, e.getMessage())
+                        .withPreviousResult(checkpointService.loadResult(mediaId, goal, mode));
+                checkpointService.finishTimedJob(mediaId, analysisId, goal, mode, failed);
+                return failed;
+            } finally {
+                telemetry.flush(traceId);
+                telemetry.clear();
+            }
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    private AgentState availableOcrResult(VideoContext context) {
+        var evidence = context.segments().stream().filter(segment -> !segment.ocrTexts().isEmpty())
+                .map(segment -> new com.example.server.dto.AnalysisResult.Evidence(segment.startMs(), "OCR",
+                        String.join(" ", segment.ocrTexts()), "", segment.evidenceId(), null)).toList();
+        var result = new com.example.server.dto.AnalysisResult("画面文字识别结果", List.of(), evidence, List.of(), List.of());
+        return new AgentState(context.userGoal(), null, result, null, 0);
+    }
+
     /**
      * 解析视频上下文（ASR + 关键帧 OCR）。
      *
@@ -165,7 +229,7 @@ public class AiService {
         VideoContext checkpoint = checkpointService.loadContext(mediaFile.getId());
         if (checkpoint != null) {
             telemetry.increment(traceId, "contextCheckpointHits", 1);
-            return new VideoContext(checkpoint.source(), userGoal, checkpoint.segments());
+            return checkpoint.withGoal(userGoal);
         }
 
         String contentHash = AnalysisTaskKeys.normalizeContentHash(
@@ -184,7 +248,7 @@ public class AiService {
             VideoContext own = checkpointService.loadContext(mediaFile.getId());
             if (own != null) {
                 telemetry.increment(traceId, "contextCheckpointHits", 1);
-                return new VideoContext(own.source(), userGoal, own.segments());
+                return own.withGoal(userGoal);
             }
             VideoContext afterWait = reuseContentContext(mediaFile, userGoal, traceId, contentHash);
             if (afterWait != null) return afterWait;
@@ -216,6 +280,7 @@ public class AiService {
         if (ownerMediaId == null || ownerMediaId.equals(mediaFile.getId())) return null;
 
         VideoContext ownerContext = checkpointService.loadContext(ownerMediaId);
+        if (ownerContext != null && ownerContext.version() != null) return null;
         if (ownerContext == null) {
             // 归属记录过期或对应检查点已被清理，丢弃这条索引，走正常构建。
             redisTemplate.delete(AnalysisTaskKeys.contextOwner(contentHash));
@@ -304,10 +369,11 @@ public class AiService {
                 List<String> history = loadFollowUpHistory(historyKey, mediaId);
                 String evidenceSummary = retrieveEvidenceWithFunctionCalling(mediaId, context, question);
                 String followUpGoal = contextualQuestion(originalGoal, previous, question, history, evidenceSummary);
-                VideoContext followUpContext = new VideoContext(
-                        context.source(), followUpGoal, context.segments());
-                String answer = agentLoopService.run(
-                        mediaId, followUpContext, modeRegistry.of(resolvedMode)).result().toMarkdown();
+                VideoContext followUpContext = context.withGoal(followUpGoal);
+                AgentState response = context.version() == null
+                        ? agentLoopService.run(mediaId, followUpContext, modeRegistry.of(resolvedMode))
+                        : agentLoopService.runCandidate(mediaId, followUpContext, modeRegistry.of(resolvedMode));
+                String answer = response.result().toMarkdown();
                 saveFollowUpHistory(historyKey, mediaId, question, answer);
                 return answer;
             });
@@ -325,8 +391,7 @@ public class AiService {
         telemetry.bind(traceId);
         long started = System.nanoTime();
         try {
-            VideoContext searchContext = new VideoContext(
-                    context.source(), query, context.segments());
+            VideoContext searchContext = context.withGoal(query);
             List<VideoEvidenceHit> hits =
                     longVideoContextService.searchEvidence(mediaId, searchContext);
             telemetry.stage(traceId, TaskStage.RETRIEVAL.name(), started, true);
@@ -487,8 +552,7 @@ public class AiService {
                     List.of(searchTool),
                     arguments -> {
                         String query = extractQuery(arguments);
-                        VideoContext searchContext = new VideoContext(
-                                context.source(), query, context.segments());
+                        VideoContext searchContext = context.withGoal(query);
                         List<VideoEvidenceHit> hits = longVideoContextService.searchEvidence(mediaId, searchContext);
                         return formatHits(hits);
                     },

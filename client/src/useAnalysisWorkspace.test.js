@@ -31,6 +31,24 @@ function setup() {
   return { ...workspace, starts }
 }
 
+test('reanalyzing keeps the old report visible and retains it beside a partial OCR result', async () => {
+  const requested = []
+  globalThis.fetch = async url => {
+    requested.push(url)
+    return url.startsWith('/analysis/analysis-status') ? json({ state: 'COMPLETED', result: '旧语音和引用' }) : json(null)
+  }
+  const workspace = setup()
+  await workspace.openAgent(item)
+  await workspace.reanalyze()
+  assert.ok(requested.some(url => url.startsWith('/analysis/reanalyze?')))
+  assert.equal(workspace.sidebar.value.content, '旧语音和引用')
+  assert.equal(workspace.sidebar.value.reanalyzing, true)
+  await workspace.starts[0][4]({ state: 'COMPLETED', result: '识别出的画面文字', message: '语音转写失败' })
+  assert.equal(workspace.sidebar.value.content, '识别出的画面文字')
+  assert.equal(workspace.sidebar.value.previousResult, '旧语音和引用')
+  assert.equal(workspace.sidebar.value.reanalyzing, false)
+})
+
 test('late history cannot replace a new submission and old metadata is cleared', async () => {
   const history = deferred()
   globalThis.fetch = async url => {

@@ -245,7 +245,7 @@ public class DeepSeekUtils {
     public VideoChunk.ChunkSummary summarizeChunk(List<VideoContext.VideoSegment> segments) {
         try {
             String prompt = """
-                    压缩以下五分钟视频片段，保留人物、事件、观点、结论以及重要 OCR 信息。
+                    压缩以下视频片段，保留人物、事件、观点、结论以及重要 OCR 信息。
                     只返回 JSON：
                     {
                       "segmentSummary": "不超过 200 字的片段摘要",
@@ -297,6 +297,8 @@ public class DeepSeekUtils {
 
                     VideoContext:
                     """ + objectMapper.writeValueAsString(context)
+                    + (context.version() == null ? "" : "\n每条引用必须原样提供对应片段的 evidenceId，逐字摘取其内容，"
+                    + "timestampMs 使用该片段的 startMs。音画证据分别引用，source 仅填 ASR 或 OCR。")
                     + executeSuffix(modeInstruction);
             return structuredChat("EXECUTOR", prompt, AnalysisResult.class);
         } catch (Exception e) {

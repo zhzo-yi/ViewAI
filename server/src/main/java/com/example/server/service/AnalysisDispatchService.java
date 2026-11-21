@@ -61,6 +61,15 @@ public class AnalysisDispatchService {
     }
 
     public SubmissionResult submit(MediaFile mediaFile, String goal, AgentFeedback revision, AnalysisMode mode) {
+        return submit(mediaFile, goal, revision, mode, false);
+    }
+
+    public SubmissionResult reanalyze(MediaFile mediaFile, String goal, AnalysisMode mode) {
+        return submit(mediaFile, goal, null, mode, true);
+    }
+
+    private SubmissionResult submit(MediaFile mediaFile, String goal, AgentFeedback revision, AnalysisMode mode,
+                                    boolean reanalyze) {
         AnalysisMode resolvedMode = mode == null ? AnalysisMode.GENERAL : mode;
         Long mediaId = mediaFile.getId();
         String action = revision == null
@@ -80,11 +89,16 @@ public class AnalysisDispatchService {
             }
             // 旧结果先留着。消费者真正接手后再切 Checkpoint，MQ 投递失败时用户还有结果可看。
             if (revision != null) aiService.stageRevision(revision, resolvedMode);
-            rocketMQTemplate.convertAndSend(
-                    analysisTopic,
-                    new AnalysisTaskMsg(mediaId, action, contentHash, goal, resolvedMode.name()));
+            if (reanalyze) redisTemplate.opsForValue().set(activeKey + ":reanalyze", "1", ACTIVE_TTL);
+            var message = new AnalysisTaskMsg(mediaId, action, contentHash, goal, resolvedMode.name());
+            if (revision == null) {
+                message.setAnalysisId(java.util.UUID.randomUUID().toString());
+                message.setReanalyze(reanalyze);
+            }
+            rocketMQTemplate.convertAndSend(analysisTopic, message);
         } catch (RuntimeException e) {
             redisTemplate.delete(activeKey);
+            if (reanalyze) redisTemplate.delete(activeKey + ":reanalyze");
             if (revision != null) aiService.cancelStagedRevision(mediaId, goal, resolvedMode);
             log.error("analysis_dispatch_failed mediaId={} userId={}", mediaId, mediaFile.getUserId(), e);
             return SubmissionResult.FAILED;
@@ -109,6 +123,11 @@ public class AnalysisDispatchService {
         String goalDigest = AnalysisTaskKeys.goalDigest(goal, mode);
         return Boolean.TRUE.equals(redisTemplate.hasKey(
                 AnalysisTaskKeys.active(AnalysisTaskKeys.mediaScope(mediaId), goalDigest)));
+    }
+
+    public boolean isReanalysisActive(Long mediaId, String goal, AnalysisMode mode) {
+        String activeKey = AnalysisTaskKeys.active(AnalysisTaskKeys.mediaScope(mediaId), AnalysisTaskKeys.goalDigest(goal, mode));
+        return Boolean.TRUE.equals(redisTemplate.hasKey(activeKey + ":reanalyze"));
     }
 
     /**

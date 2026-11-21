@@ -9,6 +9,22 @@ import java.util.Locale;
 @Service
 public class EvidenceVerificationService {
 
+    public AnalysisResult resolveTimedCitations(VideoContext context, AnalysisResult result) {
+        if (context.version() == null || result == null) return result;
+        var resolved = result.evidence().stream().flatMap(citation -> context.segments().stream()
+                        .filter(segment -> segment.evidenceId() != null && (citation.evidenceId() == null
+                                ? containsTimestamp(segment, citation.timestampMs())
+                                : segment.evidenceId().equals(citation.evidenceId())))
+                        .filter(segment -> (citation.source().equalsIgnoreCase("ASR") && !segment.transcript().isBlank())
+                                || (citation.source().equalsIgnoreCase("OCR") && !segment.ocrTexts().isEmpty()))
+                        .filter(segment -> textMatches(citation.content(), sourceText(segment, citation.source().toUpperCase(Locale.ROOT))))
+                        .limit(1)
+                        .map(segment -> new AnalysisResult.Evidence(segment.startMs(), citation.source(), citation.content(),
+                                citation.claim(), segment.evidenceId(), segment.transcript().isBlank() ? null : segment.endMs())))
+                .distinct().toList();
+        return new AnalysisResult(result.title(), result.conclusions(), resolved, result.suggestions(), result.sections());
+    }
+
     public boolean timestampCovered(VideoContext context, AnalysisResult.Evidence evidence) {
         return context != null && evidence != null && context.segments().stream()
                 .anyMatch(segment -> containsTimestamp(segment, evidence.timestampMs()));
@@ -22,6 +38,7 @@ public class EvidenceVerificationService {
 
         return context.segments().stream()
                 .filter(segment -> containsTimestamp(segment, evidence.timestampMs()))
+                .filter(segment -> evidence.evidenceId() == null || evidence.evidenceId().equals(segment.evidenceId()))
                 .map(segment -> sourceText(segment, source))
                 .anyMatch(candidate -> textMatches(evidence.content(), candidate));
     }

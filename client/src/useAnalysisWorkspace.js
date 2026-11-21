@@ -71,7 +71,9 @@ function createSidebarState() {
     feedbackLoading: false,
     editingPlan: false,
     planDraft: [],
-    rerunLoading: false
+    rerunLoading: false,
+    reanalyzing: false,
+    previousResult: ''
   }
 }
 
@@ -187,17 +189,23 @@ export function useAnalysisWorkspace({
       id, type, type === 'ai' ? goal : null, type === 'ai' ? resolvedMode : null)
       && (type !== 'ai' || sidebar.value.mode === 'result')
     const taskLabel = type === 'ai' ? 'AI 分析' : '文字提取'
-    const finish = async (result, failed = false, signal) => {
+    const finish = async (result, failed = false, signal, message = '', previousResult = '') => {
       if (!isCurrentSession() || signal?.aborted) return
       const watching = sidebar.value.visible && isCurrentTask()
       if (watching) {
-        sidebar.value.content = failed ? '' : result
+        const reanalyzing = sidebar.value.reanalyzing || Boolean(previousResult)
+        const keepsPrevious = reanalyzing && (failed || message.startsWith('语音转写'))
+        if (keepsPrevious && !failed) sidebar.value.previousResult = previousResult || sidebar.value.content
+        if (keepsPrevious && failed && previousResult) sidebar.value.content = previousResult
+        if (!keepsPrevious) sidebar.value.previousResult = ''
+        if (!failed || !reanalyzing) sidebar.value.content = failed ? '' : result
+        sidebar.value.reanalyzing = false
         sidebar.value.loading = false
         sidebar.value.statusMessage = ''
         sidebar.value.streamOffline = false
         sidebar.value.streamRetry = 0
         sidebar.value.error = failed ? result : ''
-        if (failed && type === 'ai') sidebar.value.mode = 'compose'
+        if (failed && type === 'ai' && !reanalyzing) sidebar.value.mode = 'compose'
         if (type === 'ai' && !failed) await refreshAgentMeta(id, goal, true, resolvedMode)
       }
       if (!isCurrentSession() || signal?.aborted) return
@@ -237,9 +245,9 @@ export function useAnalysisWorkspace({
       if (!isCurrentSession() || signal?.aborted) return
       if (status.state === 'COMPLETED') {
         await refreshMediaList()
-        await finish(status.result || (type === 'ai' ? '分析完成' : ''), false, signal)
+        await finish(status.result || (type === 'ai' ? '分析完成' : ''), false, signal, status.message || '', status.previousResult)
       } else if (status.state === 'FAILED') {
-        await finish(status.message || '任务执行失败', true, signal)
+        await finish(status.message || '任务执行失败', true, signal, '', status.previousResult)
       }
     }, (error, attempt, terminal = false) => {
       // isCurrentTask 保证用户已切换视频或关闭面板时，旧任务的错误不会写到新页面上。
@@ -251,7 +259,8 @@ export function useAnalysisWorkspace({
         sidebar.value.loading = false
         sidebar.value.error = error?.message || '任务事件流已断开，请稍后重试'
         sidebar.value.statusMessage = ''
-        if (type === 'ai') sidebar.value.mode = 'compose'
+        if (type === 'ai' && !sidebar.value.reanalyzing) sidebar.value.mode = 'compose'
+        sidebar.value.reanalyzing = false
         return
       }
       console.warn('task event stream reconnecting', error)
@@ -366,6 +375,30 @@ export function useAnalysisWorkspace({
     }
   }
 
+  const reanalyze = async () => {
+    if (demoMode || sidebar.value.reanalyzing || sidebar.value.loading) return
+    const isCurrent = captureWorkspace()
+    const isCurrentSession = captureAuthSession()
+    const id = sidebar.value.mediaId
+    const goal = sidebar.value.goal
+    const mode = sidebar.value.analysisMode || 'GENERAL'
+    const params = new URLSearchParams({ id: String(id), goal, mode })
+    sidebar.value.reanalyzing = true
+    sidebar.value.error = ''
+    sidebar.value.statusMessage = '正在重新分析，仍可查看已有结果'
+    try {
+      const response = await apiRequest(`/analysis/reanalyze?${params}`, { method: 'POST' })
+      if (!response.ok && response.status !== 409) throw new Error(await response.text())
+      if (isCurrentSession()) startTaskStream(id, 'ai', goal, mode)
+    } catch (error) {
+      if (isCurrent()) {
+        sidebar.value.reanalyzing = false
+        sidebar.value.statusMessage = ''
+        sidebar.value.error = error.message || '重新分析提交失败'
+      }
+    }
+  }
+
   const openAgent = async item => {
     workspaceVersion += 1
     const historyVersion = ++historyRequestVersion
@@ -400,14 +433,22 @@ export function useAnalysisWorkspace({
       if (status.state === 'COMPLETED') {
         sidebar.value.mode = 'result'
         sidebar.value.content = status.result || ''
+        sidebar.value.previousResult = status.previousResult || ''
         sidebar.value.loading = false
         await refreshAgentMeta(item.id, goal, true, analysisMode)
       } else if (status.state === 'QUEUED' || status.state === 'PROCESSING') {
         sidebar.value.mode = 'result'
-        sidebar.value.loading = true
+        const existing = status.previousResult
+        sidebar.value.reanalyzing = Boolean(existing)
+        if (existing) sidebar.value.content = existing
+        sidebar.value.loading = !existing
         sidebar.value.statusMessage = status.message || '正在恢复上一次未完成的分析任务'
         startTaskStream(item.id, 'ai', goal, analysisMode)
         await refreshAgentMeta(item.id, goal, false, analysisMode)
+      } else if (status.state === 'FAILED' && status.previousResult) {
+        sidebar.value.mode = 'result'
+        sidebar.value.content = status.previousResult
+        sidebar.value.error = status.message || '重新分析失败'
       } else if (status.state === 'FAILED') {
         sidebar.value.error = status.message || '上次分析未完成，可以重新提交'
       }
@@ -749,6 +790,7 @@ export function useAnalysisWorkspace({
     closeSidebar,
     openAgent,
     submitAgent,
+    reanalyze,
     startNewAnalysis,
     showDemoResult,
     startPlanEdit,

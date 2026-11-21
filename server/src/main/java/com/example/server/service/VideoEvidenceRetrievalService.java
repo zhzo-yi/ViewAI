@@ -39,7 +39,11 @@ public class VideoEvidenceRetrievalService {
     public List<VideoContext.VideoSegment> retrieve(Long mediaId,
                                                      String goal,
                                                      List<VideoChunk> chunks) {
-        return rank(mediaId, goal, chunks).stream()
+        return retrieve(mediaId, null, goal, chunks);
+    }
+
+    public List<VideoContext.VideoSegment> retrieve(Long mediaId, String version, String goal, List<VideoChunk> chunks) {
+        return rank(mediaId, version, goal, chunks).stream()
                 .map(ScoredSegment::segment)
                 .toList();
     }
@@ -47,18 +51,23 @@ public class VideoEvidenceRetrievalService {
     public List<VideoEvidenceHit> search(Long mediaId,
                                          String query,
                                          List<VideoChunk> chunks) {
-        return rank(mediaId, query, chunks).stream()
+        return search(mediaId, null, query, chunks);
+    }
+
+    public List<VideoEvidenceHit> search(Long mediaId, String version, String query, List<VideoChunk> chunks) {
+        return rank(mediaId, version, query, chunks).stream()
                 .limit(MAX_USER_HITS)
                 .map(this::toHit)
                 .toList();
     }
 
     private List<ScoredSegment> rank(Long mediaId,
+                                     String version,
                                      String goal,
                                      List<VideoChunk> chunks) {
         VideoRetrievalIntent intent = retrievalIntent(goal);
         List<Double> queryEmbedding = embed(intent.semanticQuery());
-        Map<String, Double> vectorScores = vectorScores(mediaId, queryEmbedding);
+        Map<String, Double> vectorScores = vectorScores(mediaId, version, queryEmbedding);
 
         List<ScoredChunk> rankedChunks = chunks.stream()
                 .map(chunk -> new ScoredChunk(
@@ -71,12 +80,19 @@ public class VideoEvidenceRetrievalService {
                     rankedChunks.get(0).score());
             telemetry.incrementCurrent("retrievalChunks", rankedChunks.size());
         }
+        var seenEvidence = new java.util.HashSet<String>();
         return rankedChunks.stream()
                 .flatMap(chunk -> chunk.chunk().rawSegments().stream()
                         .map(segment -> scoreSegment(intent, chunk.score(), segment)))
                 .sorted(Comparator.comparingDouble(ScoredSegment::score).reversed()
                         .thenComparingLong(result -> result.segment().startMs()))
+                .filter(result -> result.segment().evidenceId() == null || seenEvidence.add(result.segment().evidenceId()))
                 .toList();
+    }
+
+    public void indexVersion(Long mediaId, String version, List<VideoChunk> chunks) {
+        vectorStore.upsert(mediaId, version, chunks);
+        telemetry.incrementCurrent("vectorStoreWrites", chunks.size());
     }
 
     public void index(Long mediaId, List<VideoChunk> chunks) {
@@ -102,11 +118,13 @@ public class VideoEvidenceRetrievalService {
                 + termScore(intent.visualKeywords(), visualText(chunk)) * 0.15;
     }
 
-    private Map<String, Double> vectorScores(Long mediaId, List<Double> queryEmbedding) {
+    private Map<String, Double> vectorScores(Long mediaId, String version, List<Double> queryEmbedding) {
         Map<String, Double> scores = new LinkedHashMap<>();
         if (mediaId == null || queryEmbedding.isEmpty()) return scores;
         try {
-            vectorStore.search(mediaId, queryEmbedding, TOP_K * 2).forEach(hit ->
+            var hits = version == null ? vectorStore.search(mediaId, queryEmbedding, TOP_K * 2)
+                    : vectorStore.search(mediaId, version, queryEmbedding, TOP_K * 2);
+            hits.forEach(hit ->
                     scores.put(hit.startMs() + ":" + hit.endMs(), hit.score()));
         } catch (RuntimeException e) {
             telemetry.incrementCurrent("vectorStoreFallbacks", 1);

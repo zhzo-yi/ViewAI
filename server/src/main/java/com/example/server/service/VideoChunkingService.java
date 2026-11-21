@@ -4,6 +4,7 @@ import com.example.server.dto.VideoChunk;
 import com.example.server.dto.VideoContext;
 import com.example.server.utils.DeepSeekUtils;
 import com.example.server.utils.EmbeddingClient;
+import com.example.server.service.media.TimedEvidenceChunker;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -20,6 +21,7 @@ public class VideoChunkingService {
     private final DeepSeekUtils deepSeekUtils;
     private final EmbeddingClient embeddingUtils;
     private final AgentTelemetry telemetry;
+    private final TimedEvidenceChunker timedChunker = new TimedEvidenceChunker();
 
     public VideoChunkingService(DeepSeekUtils deepSeekUtils,
                                 EmbeddingClient embeddingUtils,
@@ -49,18 +51,40 @@ public class VideoChunkingService {
                     .toList();
             if (rawSegments.isEmpty()) continue;
 
-            VideoChunk.ChunkSummary summary = summarize(rawSegments);
-            List<String> keywords = normalizeTexts(summary.keywords());
-            String embeddingText = summary.segmentSummary() + "\n" + String.join(" ", keywords);
-            chunks.add(new VideoChunk(
-                    start,
-                    end,
-                    summary.segmentSummary(),
-                    keywords,
-                    rawSegments,
-                    embed(embeddingText)));
+            chunks.add(createChunk(start, end, rawSegments));
         }
         return chunks;
+    }
+
+    public List<VideoChunk> buildTimed(List<VideoContext.VideoSegment> segments, long spanMs) {
+        var byId = new java.util.LinkedHashMap<String, VideoContext.VideoSegment>();
+        var sentences = new ArrayList<TimedEvidenceChunker.Sentence>();
+        var frames = new ArrayList<TimedEvidenceChunker.Frame>();
+        for (var segment : segments) {
+            if (byId.putIfAbsent(segment.evidenceId(), segment) != null) continue;
+            if (!segment.transcript().isBlank()) {
+                sentences.add(new TimedEvidenceChunker.Sentence(segment.evidenceId(), segment.startMs(),
+                        segment.endMs(), segment.transcript()));
+            } else if (!segment.ocrTexts().isEmpty()) {
+                frames.add(new TimedEvidenceChunker.Frame(segment.evidenceId(), segment.startMs(), segment.endMs(),
+                        String.join(" ", segment.ocrTexts()), segment.evidenceFrames().isEmpty()
+                        ? null : segment.evidenceFrames().getFirst()));
+            }
+        }
+        return timedChunker.build(sentences, frames, spanMs).stream().map(chunk -> {
+            var members = new ArrayList<VideoContext.VideoSegment>();
+            chunk.sentences().forEach(sentence -> members.add(byId.get(sentence.id())));
+            chunk.frames().forEach(frame -> members.add(byId.get(frame.id())));
+            members.sort(Comparator.comparingLong(VideoContext.VideoSegment::startMs));
+            return createChunk(chunk.startMs(), chunk.endMs(), members);
+        }).toList();
+    }
+
+    private VideoChunk createChunk(long start, long end, List<VideoContext.VideoSegment> segments) {
+        VideoChunk.ChunkSummary summary = summarize(segments);
+        List<String> keywords = normalizeTexts(summary.keywords());
+        String embeddingText = summary.segmentSummary() + "\n" + String.join(" ", keywords);
+        return new VideoChunk(start, end, summary.segmentSummary(), keywords, segments, embed(embeddingText));
     }
 
     private VideoChunk.ChunkSummary summarize(List<VideoContext.VideoSegment> segments) {

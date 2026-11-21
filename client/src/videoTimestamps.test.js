@@ -3,6 +3,13 @@ import test from 'node:test'
 import { marked } from 'marked'
 import { linkTimestampTokens } from './videoTimestamps.js'
 
+test('explicit sentence ranges and frame links preserve the exact seek offset', () => {
+  const tokens = marked.lexer('- [00:04.240–00:09.980](#video-t=4.24) ASR\n- [00:32.000](#video-t=32.0) OCR')
+  const html = marked.parser(linkTimestampTokens(tokens))
+  assert.match(html, /href="#video-t=4.24">00:04.240–00:09.980<\/a>/)
+  assert.match(html, /href="#video-t=32.0">00:32.000<\/a>/)
+})
+
 const render = markdown => marked.parser(linkTimestampTokens(marked.lexer(markdown)))
 
 test('timestamps in prose, lists and tables link correctly, including long videos', () => {

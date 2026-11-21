@@ -51,8 +51,15 @@ public class QdrantVectorStore {
     }
 
     public void upsert(Long mediaId, List<VideoChunk> chunks) {
+        upsert(mediaId, null, chunks);
+    }
+
+    public void upsert(Long mediaId, String version, List<VideoChunk> chunks) {
         if (!enabled) return;
         List<VideoChunk> vectorized = chunks.stream().filter(chunk -> !chunk.embedding().isEmpty()).toList();
+        if (version != null && vectorized.size() != chunks.size()) {
+            throw new IllegalStateException("新版分块缺少向量，暂不能切换索引");
+        }
         if (vectorized.isEmpty()) return;
         try {
             ensureCollection(vectorized.get(0).embedding().size());
@@ -60,11 +67,12 @@ public class QdrantVectorStore {
             for (VideoChunk chunk : vectorized) {
                 JSONObject payload = new JSONObject();
                 payload.put("mediaId", mediaId);
+                if (version != null) payload.put("version", version);
                 payload.put("startMs", chunk.startTime());
                 payload.put("endMs", chunk.endTime());
 
                 JSONObject point = new JSONObject();
-                point.put("id", pointId(mediaId, chunk));
+                point.put("id", pointId(mediaId, version, chunk));
                 point.put("vector", chunk.embedding());
                 point.put("payload", payload);
                 points.add(point);
@@ -81,6 +89,10 @@ public class QdrantVectorStore {
     }
 
     public List<VectorHit> search(Long mediaId, List<Double> queryEmbedding, int limit) {
+        return search(mediaId, null, queryEmbedding, limit);
+    }
+
+    public List<VectorHit> search(Long mediaId, String version, List<Double> queryEmbedding, int limit) {
         if (!enabled || queryEmbedding.isEmpty()) return List.of();
         try {
             ensureCollection(queryEmbedding.size());
@@ -90,7 +102,11 @@ public class QdrantVectorStore {
             condition.put("key", "mediaId");
             condition.put("match", match);
             JSONObject filter = new JSONObject();
-            filter.put("must", List.of(condition));
+            if (version == null) {
+                filter.put("must", List.of(condition, java.util.Map.of("is_empty", java.util.Map.of("key", "version"))));
+            } else {
+                filter.put("must", List.of(condition, java.util.Map.of("key", "version", "match", java.util.Map.of("value", version))));
+            }
 
             JSONObject body = new JSONObject();
             body.put("query", queryEmbedding);
@@ -190,8 +206,8 @@ public class QdrantVectorStore {
         return request;
     }
 
-    private String pointId(Long mediaId, VideoChunk chunk) {
-        String source = mediaId + ":" + chunk.startTime() + ":" + chunk.endTime();
+    private String pointId(Long mediaId, String version, VideoChunk chunk) {
+        String source = mediaId + ":" + (version == null ? "" : version + ":") + chunk.startTime() + ":" + chunk.endTime();
         return UUID.nameUUIDFromBytes(source.getBytes(StandardCharsets.UTF_8)).toString();
     }
 

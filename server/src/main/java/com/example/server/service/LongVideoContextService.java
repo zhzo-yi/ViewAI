@@ -5,6 +5,7 @@ import com.example.server.dto.VideoChunk;
 import com.example.server.dto.VideoContext;
 import com.example.server.dto.VideoEvidenceHit;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -22,6 +23,8 @@ public class LongVideoContextService {
     private final AgentCheckpointService checkpointService;
     private final VideoChunkingService chunkingService;
     private final VideoEvidenceRetrievalService retrievalService;
+    @Value("${video.chunk.timed-span-ms:60000}")
+    private long timedSpanMs = 60_000;
 
     public LongVideoContextService(AgentTelemetry telemetry,
                                    AgentCheckpointService checkpointService,
@@ -38,6 +41,10 @@ public class LongVideoContextService {
     }
 
     public VideoContext selectRelevant(Long mediaId, VideoContext context) {
+        if (context.version() != null) {
+            var chunks = resolveTimedChunks(mediaId, context);
+            return withinBudget(context, retrievalService.retrieve(mediaId, context.version(), context.userGoal(), chunks));
+        }
         if (context.segments().isEmpty()
                 || context.segments().get(context.segments().size() - 1).endMs() <= CHUNK_MS) {
             return withinBudget(context, context.segments());
@@ -51,6 +58,9 @@ public class LongVideoContextService {
 
     public List<VideoEvidenceHit> searchEvidence(Long mediaId, VideoContext context) {
         if (context.segments().isEmpty()) return List.of();
+        if (context.version() != null) {
+            return retrievalService.search(mediaId, context.version(), context.userGoal(), resolveTimedChunks(mediaId, context));
+        }
         List<VideoChunk> chunks = resolveChunks(mediaId, context.segments());
         return retrievalService.search(mediaId, context.userGoal(), chunks);
     }
@@ -67,8 +77,7 @@ public class LongVideoContextService {
                 .forEach(segment -> segments.put(segmentKey(segment), segment));
 
         String critiqueQuery = critiqueQuery(fullContext.userGoal(), critique);
-        VideoContext retryContext = selectRelevant(mediaId,
-                new VideoContext(fullContext.source(), critiqueQuery, fullContext.segments()));
+        VideoContext retryContext = selectRelevant(mediaId, fullContext.withGoal(critiqueQuery));
         retryContext.segments().forEach(segment -> segments.putIfAbsent(segmentKey(segment), segment));
         selectedContext.segments().forEach(segment -> segments.putIfAbsent(segmentKey(segment), segment));
         return withinBudget(fullContext, new ArrayList<>(segments.values()));
@@ -84,7 +93,7 @@ public class LongVideoContextService {
     }
 
     private String segmentKey(VideoContext.VideoSegment segment) {
-        return segment.startMs() + ":" + segment.endMs();
+        return segment.evidenceId() == null ? segment.startMs() + ":" + segment.endMs() : segment.evidenceId();
     }
 
     private VideoContext withinBudget(VideoContext context,
@@ -101,7 +110,7 @@ public class LongVideoContextService {
         telemetry.incrementCurrent("contextSegmentsDropped", candidates.size() - selected.size());
         telemetry.valueCurrent("contextChars", usedChars);
         selected.sort(Comparator.comparingLong(VideoContext.VideoSegment::startMs));
-        return new VideoContext(context.source(), context.userGoal(), selected);
+        return new VideoContext(context.source(), context.userGoal(), selected, context.version(), context.asrWarning());
     }
 
     private boolean nearSegment(long timestamp, VideoContext.VideoSegment segment) {
@@ -124,6 +133,29 @@ public class LongVideoContextService {
             retrievalService.index(mediaId, chunks);
         }
         return chunks;
+    }
+
+    public AgentCheckpointService.TimedVersion prepareTimedVersion(Long mediaId, VideoContext context) {
+        var chunks = chunkingService.buildTimed(context.segments(), timedSpanMs);
+        var candidate = new AgentCheckpointService.TimedVersion(context.withGoal(""), chunks, false);
+        checkpointService.saveTimedVersion(mediaId, context.version(), candidate);
+        return indexTimedVersion(mediaId, candidate);
+    }
+
+    public AgentCheckpointService.TimedVersion indexTimedVersion(Long mediaId, AgentCheckpointService.TimedVersion candidate) {
+        String version = candidate.context().version();
+        retrievalService.indexVersion(mediaId, version, candidate.chunks());
+        var prepared = new AgentCheckpointService.TimedVersion(candidate.context(), candidate.chunks());
+        checkpointService.saveTimedVersion(mediaId, version, prepared);
+        return prepared;
+    }
+
+    private List<VideoChunk> resolveTimedChunks(Long mediaId, VideoContext context) {
+        if (mediaId != null) {
+            var prepared = checkpointService.loadTimedVersion(mediaId, context.version());
+            if (prepared != null) return prepared.chunks();
+        }
+        return chunkingService.buildTimed(context.segments(), timedSpanMs);
     }
 
 }

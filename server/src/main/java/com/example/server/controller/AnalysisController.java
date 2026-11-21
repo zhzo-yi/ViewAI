@@ -114,6 +114,17 @@ public class AnalysisController {
         return submissionResponse(dispatchService.submit(mediaFile, normalizedGoal, null, analysisMode));
     }
 
+    @PostMapping("/reanalyze")
+    public ResponseEntity<Result<Void>> reanalyze(
+            @RequestParam Long id,
+            @RequestParam(defaultValue = "理解视频核心内容并生成结构化分析报告") String goal,
+            @RequestParam(required = false) String mode,
+            @RequestAttribute(AuthService.REQUEST_USER_ID) Long userId) {
+        var media = mediaService.requireOwnedMedia(id, userId);
+        return submissionResponse(dispatchService.reanalyze(media, normalizeText(goal, "分析目标"),
+                AnalysisMode.fromRequest(mode)));
+    }
+
     @PostMapping("/follow-up")
     public CompletableFuture<Result<String>> followUp(
             @RequestParam Long id,

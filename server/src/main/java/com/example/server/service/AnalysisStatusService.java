@@ -23,12 +23,18 @@ public class AnalysisStatusService {
     }
 
     public TaskStatus current(Long mediaId, String goal, AnalysisMode mode) {
+        if (dispatchService.isReanalysisActive(mediaId, goal, mode)) {
+            return TaskStatus.of(TaskStatus.State.PROCESSING, "正在重新分析，仍可查看已有结果")
+                    .withPreviousResult(checkpointService.loadResult(mediaId, goal, mode));
+        }
         // The last successful result is retained until the worker applies a revision.
         // It must not terminate the new revision's SSE stream while that revision is queued.
         if (checkpointService.isRevisionPending(mediaId, goal, mode)
                 && dispatchService.isActive(mediaId, goal, mode)) {
             return TaskStatus.of(TaskStatus.State.QUEUED, "修订任务已排队，等待按新计划执行");
         }
+        TaskStatus timed = checkpointService.loadTimedStatus(mediaId, goal, mode);
+        if (timed != null) return timed;
         AgentState result = checkpointService.loadResult(mediaId, goal, mode);
         if (result != null && result.result() != null) {
             return TaskStatus.completed(result);

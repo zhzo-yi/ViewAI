@@ -141,7 +141,7 @@ public class VideoAnalysisConsumer implements RocketMQListener<AnalysisTaskMsg> 
                     throw new IllegalStateException("修订任务状态不存在，等待消息队列重试");
                 }
                 redisTemplate.delete(completedKey);
-            } else {
+            } else if (msg.getAnalysisId() == null) {
                 String completedMediaId = redisTemplate.opsForValue().get(completedKey);
                 if (completedMediaId != null) {
                     Long sourceMediaId = parseMediaId(completedMediaId, completedKey);
@@ -159,6 +159,17 @@ public class VideoAnalysisConsumer implements RocketMQListener<AnalysisTaskMsg> 
             }
             saveStage(mediaId, msg.getUserGoal(), mode, TaskStage.CONSUMING);
             try (var ignored = ModelCompletionPolicy.open(!msg.isRevision())) {
+                if (msg.getAnalysisId() != null && !msg.isRevision()) {
+                    TaskStatus timed = aiService.runTimedAnalysis(mediaId, msg.getUserGoal(), mode,
+                            msg.getAnalysisId(), msg.isReanalyze());
+                    if (timed != null) {
+                        TaskStage stage = timed.state() == TaskStatus.State.FAILED ? TaskStage.FAILED : TaskStage.COMPLETED;
+                        saveStage(mediaId, msg.getUserGoal(), mode, stage);
+                        taskEventService.publishAnalysis(mediaId, msg.getUserGoal(), mode, timed, stage);
+                        if (!mediaService.exists(mediaId)) mediaService.purgeRuntimeArtifacts(mediaId);
+                        return;
+                    }
+                }
                 aiService.asyncAnalyze(mediaId, msg.getUserGoal(), mode);
             }
             if (msg.isRevision()) {
@@ -239,7 +250,10 @@ public class VideoAnalysisConsumer implements RocketMQListener<AnalysisTaskMsg> 
         } finally {
             if (acquired) {
                 try {
-                    if (!retrying) redisTemplate.delete(java.util.List.of(activeKey, attemptsKey));
+                    if (!retrying) {
+                        if (msg.isReanalyze()) redisTemplate.delete(activeKey + ":reanalyze");
+                        redisTemplate.delete(java.util.List.of(activeKey, attemptsKey));
+                    }
                 } catch (RuntimeException cleanupError) {
                     // A transient cache failure must not skip unlock: the watchdog would keep
                     // renewing this lock and prevent later consumers from making progress.

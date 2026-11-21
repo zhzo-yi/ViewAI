@@ -13,6 +13,8 @@ public class AnalysisTaskMsg implements Serializable {
     private String userGoal;
     /** 分析模式名(见 {@link AnalysisMode})。可空,历史消息或缺省时按 GENERAL 处理。 */
     private String mode;
+    private String analysisId;
+    private boolean reanalyze;
 
     public AnalysisTaskMsg() {}
 
@@ -39,6 +41,10 @@ public class AnalysisTaskMsg implements Serializable {
     public void setUserGoal(String userGoal) { this.userGoal = userGoal; }
     public String getMode() { return mode; }
     public void setMode(String mode) { this.mode = mode; }
+    public String getAnalysisId() { return analysisId; }
+    public void setAnalysisId(String analysisId) { this.analysisId = analysisId; }
+    public boolean isReanalyze() { return reanalyze; }
+    public void setReanalyze(boolean reanalyze) { this.reanalyze = reanalyze; }
 
     public boolean isRevision() {
         return REVISE_ANALYSIS.equals(action);

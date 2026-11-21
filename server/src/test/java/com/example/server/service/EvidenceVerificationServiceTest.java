@@ -10,6 +10,24 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class EvidenceVerificationServiceTest {
+    @Test
+    void resolvesTimedCitationsToOriginalSpeechAndFrameTimes() {
+        var context = new VideoContext("video", "goal", java.util.List.of(
+                new VideoContext.VideoSegment(4240, 9980, "会议开始。", java.util.List.of(), java.util.List.of(), "asr-0"),
+                new VideoContext.VideoSegment(4000, 12000, "", java.util.List.of("参数表"), java.util.List.of(), "ocr-0")),
+                "new-version", null);
+        var draft = new AnalysisResult("结果", java.util.List.of(), java.util.List.of(
+                new AnalysisResult.Evidence(5000, "ASR", "会议开始", "语音", "asr-0", null),
+                new AnalysisResult.Evidence(8000, "OCR", "参数表", "画面", "ocr-0", null),
+                new AnalysisResult.Evidence(8000, "OCR", "不存在", "错误", "ocr-0", null)),
+                java.util.List.of(), java.util.List.of());
+
+        var resolved = new EvidenceVerificationService().resolveTimedCitations(context, draft);
+
+        org.junit.jupiter.api.Assertions.assertEquals(2, resolved.evidence().size());
+        org.junit.jupiter.api.Assertions.assertTrue(resolved.toMarkdown().contains("[00:04.240–00:09.980](#video-t=4.24)"));
+        org.junit.jupiter.api.Assertions.assertTrue(resolved.toMarkdown().contains("[00:04.000](#video-t=4.0)"));
+    }
 
     private final EvidenceVerificationService service = new EvidenceVerificationService();
 

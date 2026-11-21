@@ -25,8 +25,14 @@ public record AnalysisResult(
             long timestampMs,
             String source,
             String content,
-            String claim
+            String claim,
+            String evidenceId,
+            Long endMs
     ) {
+        public Evidence(long timestampMs, String source, String content, String claim) {
+            this(timestampMs, source, content, claim, null, null);
+        }
+
         public Evidence {
             if (timestampMs < 0) throw new IllegalArgumentException("evidence timestamp cannot be negative");
             source = source == null ? "UNKNOWN" : source.trim();
@@ -51,9 +57,9 @@ public record AnalysisResult(
         StringBuilder result = new StringBuilder("## ").append(title).append("\n\n## 核心结论\n");
         conclusions.forEach(item -> result.append("- ").append(item).append('\n'));
         result.append("\n## 视频证据\n");
-        evidence.forEach(item -> result.append("- [")
-                .append(formatTime(item.timestampMs()))
-                .append("] ")
+        evidence.forEach(item -> result.append("- ")
+                .append(citation(item))
+                .append(' ')
                 .append(item.source())
                 .append("：")
                 .append(item.content())
@@ -66,6 +72,17 @@ public record AnalysisResult(
             section.items().forEach(item -> result.append("- ").append(item).append('\n'));
         }
         return result.toString();
+    }
+
+    private static String citation(Evidence item) {
+        if (item.evidenceId() == null) return "[" + formatTime(item.timestampMs()) + "]";
+        String label = preciseTime(item.timestampMs());
+        if (item.endMs() != null) label += "–" + preciseTime(item.endMs());
+        return "[" + label + "](#video-t=" + (item.timestampMs() / 1000.0) + ")";
+    }
+
+    private static String preciseTime(long timestampMs) {
+        return formatTime(timestampMs) + String.format(java.util.Locale.ROOT, ".%03d", timestampMs % 1000);
     }
 
     private static String formatTime(long timestampMs) {

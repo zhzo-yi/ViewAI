@@ -177,6 +177,8 @@ public class MediaService {
         }
         VideoContext evidenceContext = context;
         cleanupArtifact(mediaId, "evidence_frames", () -> videoContextService.deleteEvidenceFrames(evidenceContext));
+        cleanupArtifact(mediaId, "archived_evidence_frames", () -> checkpointService.loadArchivedContexts(mediaId, evidenceContext)
+                .forEach(videoContextService::deleteEvidenceFrames));
         cleanupArtifact(mediaId, "redis", () -> redisTemplate.delete(List.of(
                     MEDIA_MD5_KEY_PREFIX + mediaId,
                     "transcription:active:" + mediaId,

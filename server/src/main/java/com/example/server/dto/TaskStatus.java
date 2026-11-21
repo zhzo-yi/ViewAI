@@ -1,6 +1,15 @@
 package com.example.server.dto;
 
-public record TaskStatus(State state, String result, String message) {
+public record TaskStatus(State state, String result, String message, String previousResult) {
+
+    public TaskStatus(State state, String result, String message) {
+        this(state, result, message, null);
+    }
+
+    public TaskStatus withPreviousResult(AgentState previous) {
+        if (previous == null || previous.result() == null) return this;
+        return new TaskStatus(state, result, message, previous.result().toMarkdown());
+    }
 
     public enum State {
         NOT_STARTED,

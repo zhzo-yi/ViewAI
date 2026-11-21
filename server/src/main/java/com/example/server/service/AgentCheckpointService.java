@@ -4,6 +4,7 @@ import com.example.server.dto.AgentState;
 import com.example.server.dto.AgentFeedback;
 import com.example.server.dto.AnalysisMode;
 import com.example.server.dto.TaskStage;
+import com.example.server.dto.TaskStatus;
 import com.example.server.dto.VideoChunk;
 import com.example.server.dto.VideoContext;
 import com.example.server.repository.AgentCheckpointRepository;
@@ -49,8 +50,79 @@ public class AgentCheckpointService {
     }
 
     public VideoContext loadContext(Long mediaId) {
+        TimedVersion active = loadTimedVersion(mediaId, "active");
+        if (active != null) return active.context();
+        return loadLegacyContext(mediaId);
+    }
+
+    private VideoContext loadLegacyContext(Long mediaId) {
         return checkpointRepository.read(mediaId, mediaCheckpoint("context"), checkpointKey(mediaId),
                 "context", VideoContext.class);
+    }
+
+    List<VideoContext> loadArchivedContexts(Long mediaId, VideoContext current) {
+        var archived = new ArrayList<VideoContext>();
+        var seen = new java.util.HashSet<String>();
+        if (current != null) seen.add(current.version());
+        if (!seen.contains(null)) {
+            var legacy = loadLegacyContext(mediaId);
+            if (legacy != null) archived.add(legacy);
+        }
+        for (var version : checkpointRepository.readByPrefix(mediaId, mediaCheckpoint("timed:"), TimedVersion.class)) {
+            if (version.context() != null && seen.add(version.context().version())) archived.add(version.context());
+        }
+        return archived;
+    }
+
+    public record TimedVersion(VideoContext context, List<VideoChunk> chunks, boolean indexed) {
+        public TimedVersion(VideoContext context, List<VideoChunk> chunks) {
+            this(context, chunks, true);
+        }
+    }
+
+    public TimedVersion loadTimedVersion(Long mediaId, String version) {
+        String key = "timed:" + version;
+        return checkpointRepository.read(mediaId, mediaCheckpoint(key), checkpointKey(mediaId), key, TimedVersion.class);
+    }
+
+    public void saveTimedVersion(Long mediaId, String version, TimedVersion data) {
+        String key = "timed:" + version;
+        checkpointRepository.writeStandalone(mediaId, mediaCheckpoint(key), checkpointKey(mediaId), key,
+                TaskStage.CHUNKS_COMPLETED, data);
+    }
+
+    @Transactional
+    public void activateTimedVersion(Long mediaId, TimedVersion data, AgentState result, AnalysisMode mode,
+                                     TaskStatus status) {
+        saveTimedVersion(mediaId, "active", data);
+        if (result.plan() != null) savePlan(mediaId, result.goal(), mode, result.plan());
+        saveResult(mediaId, result, mode);
+        finishTimedJob(mediaId, data.context().version(), result.goal(), mode, status);
+    }
+
+    public TaskStatus loadTimedStatus(Long mediaId, String goal, AnalysisMode mode) {
+        return checkpointRepository.read(mediaId, goalCheckpoint(goal, mode, "timedStatus"),
+                goalKey(mediaId, goal, mode), "timedStatus", TaskStatus.class);
+    }
+
+    public void saveTimedStatus(Long mediaId, String goal, AnalysisMode mode, TaskStatus status, TaskStage stage) {
+        var key = goalKey(mediaId, goal, mode);
+        checkpointRepository.writeStandalone(mediaId, goalCheckpoint(goal, mode, "timedStatus"),
+                key, "timedStatus", stage, status);
+        rememberGoalKey(mediaId, key);
+    }
+
+    public TaskStatus loadTimedJobStatus(Long mediaId, String analysisId) {
+        String key = "timedJob:" + analysisId;
+        return checkpointRepository.read(mediaId, mediaCheckpoint(key), checkpointKey(mediaId), key, TaskStatus.class);
+    }
+
+    @Transactional
+    public void finishTimedJob(Long mediaId, String analysisId, String goal, AnalysisMode mode, TaskStatus status) {
+        String key = "timedJob:" + analysisId;
+        TaskStage stage = status.state() == TaskStatus.State.FAILED ? TaskStage.FAILED : TaskStage.COMPLETED;
+        checkpointRepository.writeStandalone(mediaId, mediaCheckpoint(key), checkpointKey(mediaId), key, stage, status);
+        saveTimedStatus(mediaId, goal, mode, status, stage);
     }
 
     public AgentState loadResult(Long mediaId, String goal) {
