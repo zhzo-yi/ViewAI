@@ -1,0 +1,3517 @@
+[ {
+  "media" : "incident",
+  "span" : 30,
+  "question" : "I1",
+  "kind" : "fact",
+  "requiredEvidenceCount" : 1,
+  "relevantChunkCount" : 1,
+  "firstRelevantRank" : 2,
+  "bestRelevantRank" : 2,
+  "atK" : {
+    "1" : {
+      "recall" : 0.0,
+      "ndcg" : 0.0,
+      "evidenceRecall" : 0.0
+    },
+    "3" : {
+      "recall" : 1.0,
+      "ndcg" : 0.6309297535714574,
+      "evidenceRecall" : 1.0
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 0.6309297535714574,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 522000,
+    "endMs" : 530000,
+    "score" : 0.6366587548051582,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 4580,
+    "endMs" : 13020,
+    "score" : 0.5853624353657889,
+    "evidenceIds" : [ "asr-0" ]
+  }, {
+    "startMs" : 354000,
+    "endMs" : 362000,
+    "score" : 0.5790200856450352,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 30600,
+    "endMs" : 37480,
+    "score" : 0.3826771498627723,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 158540,
+    "endMs" : 167540,
+    "score" : 0.3709675551302765,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 570000,
+    "endMs" : 578000,
+    "score" : 0.3707903506502019,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 378000,
+    "endMs" : 386000,
+    "score" : 0.3688470399217035,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 205540,
+    "endMs" : 213120,
+    "score" : 0.3575462861876294,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 82000,
+    "endMs" : 92000,
+    "score" : 0.3346505432478299,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 450000,
+    "endMs" : 458000,
+    "score" : 0.3320112229926781,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 402000,
+    "endMs" : 410000,
+    "score" : 0.33059987679167774,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 108600,
+    "endMs" : 116180,
+    "score" : 0.3230998843984847,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 61580,
+    "endMs" : 68100,
+    "score" : 0.32278137200089513,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 474000,
+    "endMs" : 482000,
+    "score" : 0.31654025524197155,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 300620,
+    "endMs" : 307100,
+    "score" : 0.3141750362480497,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 546000,
+    "endMs" : 554000,
+    "score" : 0.295711572221071,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 426000,
+    "endMs" : 434000,
+    "score" : 0.2947003034549548,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 257660,
+    "endMs" : 264240,
+    "score" : 0.2940479224809803,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 498000,
+    "endMs" : 506000,
+    "score" : 0.24392465253718765,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 227000,
+    "endMs" : 239000,
+    "score" : 0.20981652107096446,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "incident",
+  "span" : 30,
+  "question" : "I2",
+  "kind" : "cross",
+  "requiredEvidenceCount" : 2,
+  "relevantChunkCount" : 2,
+  "firstRelevantRank" : 1,
+  "bestRelevantRank" : 1,
+  "atK" : {
+    "1" : {
+      "recall" : 0.5,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 0.5
+    },
+    "3" : {
+      "recall" : 1.0,
+      "ndcg" : 0.9197207891481877,
+      "evidenceRecall" : 1.0
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 0.9197207891481877,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 30600,
+    "endMs" : 37480,
+    "score" : 0.5878120547329029,
+    "evidenceIds" : [ "asr-1" ]
+  }, {
+    "startMs" : 402000,
+    "endMs" : 410000,
+    "score" : 0.4827130275386769,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 205540,
+    "endMs" : 213120,
+    "score" : 0.4735458519728,
+    "evidenceIds" : [ "asr-5" ]
+  }, {
+    "startMs" : 158540,
+    "endMs" : 167540,
+    "score" : 0.44593472840509457,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 378000,
+    "endMs" : 386000,
+    "score" : 0.4408094688085985,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 257660,
+    "endMs" : 264240,
+    "score" : 0.4315007167079251,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 82000,
+    "endMs" : 92000,
+    "score" : 0.3649846872851953,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 426000,
+    "endMs" : 434000,
+    "score" : 0.3649759472160331,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 498000,
+    "endMs" : 506000,
+    "score" : 0.3640783133705239,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 474000,
+    "endMs" : 482000,
+    "score" : 0.35570939614752517,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 354000,
+    "endMs" : 362000,
+    "score" : 0.34766838793155325,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 450000,
+    "endMs" : 458000,
+    "score" : 0.34505572332327455,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 4580,
+    "endMs" : 13020,
+    "score" : 0.34479886206213123,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 300620,
+    "endMs" : 307100,
+    "score" : 0.3387498324926029,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 522000,
+    "endMs" : 530000,
+    "score" : 0.3260671327179392,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 570000,
+    "endMs" : 578000,
+    "score" : 0.3189184782225766,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 61580,
+    "endMs" : 68100,
+    "score" : 0.2981847425217984,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 108600,
+    "endMs" : 116180,
+    "score" : 0.2938911402210573,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 546000,
+    "endMs" : 554000,
+    "score" : 0.2919763507171918,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 227000,
+    "endMs" : 239000,
+    "score" : 0.1588899382597715,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "incident",
+  "span" : 30,
+  "question" : "I3",
+  "kind" : "ocr",
+  "requiredEvidenceCount" : 1,
+  "relevantChunkCount" : 1,
+  "firstRelevantRank" : 1,
+  "bestRelevantRank" : 1,
+  "atK" : {
+    "1" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "3" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 82000,
+    "endMs" : 92000,
+    "score" : 0.6650925548446818,
+    "evidenceIds" : [ "ocr-82" ]
+  }, {
+    "startMs" : 30600,
+    "endMs" : 37480,
+    "score" : 0.35025989582672673,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 378000,
+    "endMs" : 386000,
+    "score" : 0.3407019297802531,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 158540,
+    "endMs" : 167540,
+    "score" : 0.32954525574931115,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 450000,
+    "endMs" : 458000,
+    "score" : 0.3218834484556374,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 205540,
+    "endMs" : 213120,
+    "score" : 0.31792714766362945,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 4580,
+    "endMs" : 13020,
+    "score" : 0.31353635068210695,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 108600,
+    "endMs" : 116180,
+    "score" : 0.3024099371545999,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 354000,
+    "endMs" : 362000,
+    "score" : 0.3014292287347136,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 61580,
+    "endMs" : 68100,
+    "score" : 0.2999505268322989,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 522000,
+    "endMs" : 530000,
+    "score" : 0.29572835186647545,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 300620,
+    "endMs" : 307100,
+    "score" : 0.29488821402575294,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 257660,
+    "endMs" : 264240,
+    "score" : 0.2863344914855905,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 570000,
+    "endMs" : 578000,
+    "score" : 0.2828277427497373,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 546000,
+    "endMs" : 554000,
+    "score" : 0.2764981361164551,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 426000,
+    "endMs" : 434000,
+    "score" : 0.2592571262259534,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 474000,
+    "endMs" : 482000,
+    "score" : 0.2504077417795121,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 402000,
+    "endMs" : 410000,
+    "score" : 0.24941805353051438,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 227000,
+    "endMs" : 239000,
+    "score" : 0.23461819108270987,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 498000,
+    "endMs" : 506000,
+    "score" : 0.20842773510614274,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "incident",
+  "span" : 30,
+  "question" : "I4",
+  "kind" : "cross",
+  "requiredEvidenceCount" : 2,
+  "relevantChunkCount" : 2,
+  "firstRelevantRank" : 2,
+  "bestRelevantRank" : 2,
+  "atK" : {
+    "1" : {
+      "recall" : 0.0,
+      "ndcg" : 0.0,
+      "evidenceRecall" : 0.0
+    },
+    "3" : {
+      "recall" : 0.5,
+      "ndcg" : 0.38685280723454163,
+      "evidenceRecall" : 0.5
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 0.6509209298071325,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 546000,
+    "endMs" : 554000,
+    "score" : 0.5947871127438435,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 108600,
+    "endMs" : 116180,
+    "score" : 0.4849702114953176,
+    "evidenceIds" : [ "asr-3" ]
+  }, {
+    "startMs" : 426000,
+    "endMs" : 434000,
+    "score" : 0.4776532349959661,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 300620,
+    "endMs" : 307100,
+    "score" : 0.4685734282977505,
+    "evidenceIds" : [ "asr-7" ]
+  }, {
+    "startMs" : 450000,
+    "endMs" : 458000,
+    "score" : 0.4335127178754618,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 158540,
+    "endMs" : 167540,
+    "score" : 0.37321834639803037,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 205540,
+    "endMs" : 213120,
+    "score" : 0.33827092212526344,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 30600,
+    "endMs" : 37480,
+    "score" : 0.3356343544571444,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 257660,
+    "endMs" : 264240,
+    "score" : 0.3225877166016556,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 82000,
+    "endMs" : 92000,
+    "score" : 0.3219172551122274,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 61580,
+    "endMs" : 68100,
+    "score" : 0.32108066432035154,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 378000,
+    "endMs" : 386000,
+    "score" : 0.3198965743064982,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 402000,
+    "endMs" : 410000,
+    "score" : 0.3126373206918663,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 570000,
+    "endMs" : 578000,
+    "score" : 0.30612712503632517,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 498000,
+    "endMs" : 506000,
+    "score" : 0.2968664400010389,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 474000,
+    "endMs" : 482000,
+    "score" : 0.2898882516673517,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 4580,
+    "endMs" : 13020,
+    "score" : 0.27225374240360545,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 354000,
+    "endMs" : 362000,
+    "score" : 0.2537553003714693,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 522000,
+    "endMs" : 530000,
+    "score" : 0.25346640742717413,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 227000,
+    "endMs" : 239000,
+    "score" : 0.23238639811202544,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "incident",
+  "span" : 60,
+  "question" : "I1",
+  "kind" : "fact",
+  "requiredEvidenceCount" : 1,
+  "relevantChunkCount" : 1,
+  "firstRelevantRank" : 1,
+  "bestRelevantRank" : 1,
+  "atK" : {
+    "1" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "3" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 4580,
+    "endMs" : 37480,
+    "score" : 0.6318288769591823,
+    "evidenceIds" : [ "asr-0" ]
+  }, {
+    "startMs" : 354000,
+    "endMs" : 410000,
+    "score" : 0.5873834684882718,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 498000,
+    "endMs" : 554000,
+    "score" : 0.574607565052491,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 158540,
+    "endMs" : 213120,
+    "score" : 0.38569387911808495,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 570000,
+    "endMs" : 578000,
+    "score" : 0.35459731829304686,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 426000,
+    "endMs" : 482000,
+    "score" : 0.32761992307112014,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 61580,
+    "endMs" : 116180,
+    "score" : 0.32732131125559055,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 82000,
+    "endMs" : 92000,
+    "score" : 0.29993751927140544,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 257660,
+    "endMs" : 307100,
+    "score" : 0.29975367625974825,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 227000,
+    "endMs" : 239000,
+    "score" : 0.2066824367089083,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "incident",
+  "span" : 60,
+  "question" : "I2",
+  "kind" : "cross",
+  "requiredEvidenceCount" : 2,
+  "relevantChunkCount" : 2,
+  "firstRelevantRank" : 3,
+  "bestRelevantRank" : 3,
+  "atK" : {
+    "1" : {
+      "recall" : 0.0,
+      "ndcg" : 0.0,
+      "evidenceRecall" : 0.0
+    },
+    "3" : {
+      "recall" : 0.5,
+      "ndcg" : 0.30657359638272924,
+      "evidenceRecall" : 0.5
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 0.5706417189553201,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 354000,
+    "endMs" : 410000,
+    "score" : 0.6569654597883368,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 498000,
+    "endMs" : 554000,
+    "score" : 0.4804578925681277,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 4580,
+    "endMs" : 37480,
+    "score" : 0.46913707075637523,
+    "evidenceIds" : [ "asr-1" ]
+  }, {
+    "startMs" : 158540,
+    "endMs" : 213120,
+    "score" : 0.462833709453917,
+    "evidenceIds" : [ "asr-5" ]
+  }, {
+    "startMs" : 426000,
+    "endMs" : 482000,
+    "score" : 0.4243338190517633,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 257660,
+    "endMs" : 307100,
+    "score" : 0.4126135644458071,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 61580,
+    "endMs" : 116180,
+    "score" : 0.3196605051783554,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 82000,
+    "endMs" : 92000,
+    "score" : 0.3143838711507586,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 570000,
+    "endMs" : 578000,
+    "score" : 0.30305599412128864,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 227000,
+    "endMs" : 239000,
+    "score" : 0.15975500772241913,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "incident",
+  "span" : 60,
+  "question" : "I3",
+  "kind" : "ocr",
+  "requiredEvidenceCount" : 1,
+  "relevantChunkCount" : 1,
+  "firstRelevantRank" : 1,
+  "bestRelevantRank" : 1,
+  "atK" : {
+    "1" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "3" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 82000,
+    "endMs" : 92000,
+    "score" : 0.5380550453827264,
+    "evidenceIds" : [ "ocr-82" ]
+  }, {
+    "startMs" : 354000,
+    "endMs" : 410000,
+    "score" : 0.3662049288261985,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 4580,
+    "endMs" : 37480,
+    "score" : 0.34621571116893396,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 61580,
+    "endMs" : 116180,
+    "score" : 0.32881238896049636,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 498000,
+    "endMs" : 554000,
+    "score" : 0.32206998029641615,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 158540,
+    "endMs" : 213120,
+    "score" : 0.2948005348296988,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 257660,
+    "endMs" : 307100,
+    "score" : 0.2840091006767264,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 570000,
+    "endMs" : 578000,
+    "score" : 0.28206705494349826,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 426000,
+    "endMs" : 482000,
+    "score" : 0.2739588095026037,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 227000,
+    "endMs" : 239000,
+    "score" : 0.21588613671902707,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "incident",
+  "span" : 60,
+  "question" : "I4",
+  "kind" : "cross",
+  "requiredEvidenceCount" : 2,
+  "relevantChunkCount" : 2,
+  "firstRelevantRank" : 3,
+  "bestRelevantRank" : 3,
+  "atK" : {
+    "1" : {
+      "recall" : 0.0,
+      "ndcg" : 0.0,
+      "evidenceRecall" : 0.0
+    },
+    "3" : {
+      "recall" : 0.5,
+      "ndcg" : 0.30657359638272924,
+      "evidenceRecall" : 0.5
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 0.5706417189553201,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 498000,
+    "endMs" : 554000,
+    "score" : 0.5289405066257721,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 426000,
+    "endMs" : 482000,
+    "score" : 0.47972899969280824,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 257660,
+    "endMs" : 307100,
+    "score" : 0.4642196275410959,
+    "evidenceIds" : [ "asr-7" ]
+  }, {
+    "startMs" : 61580,
+    "endMs" : 116180,
+    "score" : 0.4497785007681309,
+    "evidenceIds" : [ "asr-3" ]
+  }, {
+    "startMs" : 158540,
+    "endMs" : 213120,
+    "score" : 0.35774101693866595,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 354000,
+    "endMs" : 410000,
+    "score" : 0.34352618066724805,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 4580,
+    "endMs" : 37480,
+    "score" : 0.3259929330146067,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 570000,
+    "endMs" : 578000,
+    "score" : 0.3108935832395396,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 82000,
+    "endMs" : 92000,
+    "score" : 0.30556891685725723,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 227000,
+    "endMs" : 239000,
+    "score" : 0.22577333642419462,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "incident",
+  "span" : 120,
+  "question" : "I1",
+  "kind" : "fact",
+  "requiredEvidenceCount" : 1,
+  "relevantChunkCount" : 1,
+  "firstRelevantRank" : 1,
+  "bestRelevantRank" : 1,
+  "atK" : {
+    "1" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "3" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 4580,
+    "endMs" : 116180,
+    "score" : 0.6210613992901224,
+    "evidenceIds" : [ "asr-0" ]
+  }, {
+    "startMs" : 426000,
+    "endMs" : 530000,
+    "score" : 0.5508809485155017,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 300620,
+    "endMs" : 410000,
+    "score" : 0.5218375437331564,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 158540,
+    "endMs" : 264240,
+    "score" : 0.3365390773918883,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 82000,
+    "endMs" : 92000,
+    "score" : 0.32243380589301235,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 546000,
+    "endMs" : 578000,
+    "score" : 0.31753495950102023,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 227000,
+    "endMs" : 239000,
+    "score" : 0.23234793370831713,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "incident",
+  "span" : 120,
+  "question" : "I2",
+  "kind" : "cross",
+  "requiredEvidenceCount" : 2,
+  "relevantChunkCount" : 2,
+  "firstRelevantRank" : 3,
+  "bestRelevantRank" : 3,
+  "atK" : {
+    "1" : {
+      "recall" : 0.0,
+      "ndcg" : 0.0,
+      "evidenceRecall" : 0.0
+    },
+    "3" : {
+      "recall" : 0.5,
+      "ndcg" : 0.30657359638272924,
+      "evidenceRecall" : 0.5
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 0.5706417189553201,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 300620,
+    "endMs" : 410000,
+    "score" : 0.5255620109927635,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 426000,
+    "endMs" : 530000,
+    "score" : 0.5052009375331719,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 158540,
+    "endMs" : 264240,
+    "score" : 0.4747607579496748,
+    "evidenceIds" : [ "asr-5" ]
+  }, {
+    "startMs" : 4580,
+    "endMs" : 116180,
+    "score" : 0.462901275455989,
+    "evidenceIds" : [ "asr-1" ]
+  }, {
+    "startMs" : 546000,
+    "endMs" : 578000,
+    "score" : 0.35486562154685697,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 82000,
+    "endMs" : 92000,
+    "score" : 0.33932963899939933,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 227000,
+    "endMs" : 239000,
+    "score" : 0.17810211777495696,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "incident",
+  "span" : 120,
+  "question" : "I3",
+  "kind" : "ocr",
+  "requiredEvidenceCount" : 1,
+  "relevantChunkCount" : 1,
+  "firstRelevantRank" : 1,
+  "bestRelevantRank" : 1,
+  "atK" : {
+    "1" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "3" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 82000,
+    "endMs" : 92000,
+    "score" : 0.6318107400789954,
+    "evidenceIds" : [ "ocr-82" ]
+  }, {
+    "startMs" : 4580,
+    "endMs" : 116180,
+    "score" : 0.35527892730578725,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 426000,
+    "endMs" : 530000,
+    "score" : 0.3080454635005289,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 300620,
+    "endMs" : 410000,
+    "score" : 0.30432492753919105,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 158540,
+    "endMs" : 264240,
+    "score" : 0.28905363185677874,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 546000,
+    "endMs" : 578000,
+    "score" : 0.27740989574930147,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 227000,
+    "endMs" : 239000,
+    "score" : 0.24821778882697795,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "incident",
+  "span" : 120,
+  "question" : "I4",
+  "kind" : "cross",
+  "requiredEvidenceCount" : 2,
+  "relevantChunkCount" : 2,
+  "firstRelevantRank" : 3,
+  "bestRelevantRank" : 3,
+  "atK" : {
+    "1" : {
+      "recall" : 0.0,
+      "ndcg" : 0.0,
+      "evidenceRecall" : 0.0
+    },
+    "3" : {
+      "recall" : 0.5,
+      "ndcg" : 0.30657359638272924,
+      "evidenceRecall" : 0.5
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 0.5706417189553201,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 546000,
+    "endMs" : 578000,
+    "score" : 0.550333331137518,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 426000,
+    "endMs" : 530000,
+    "score" : 0.4851111703703893,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 300620,
+    "endMs" : 410000,
+    "score" : 0.47142740813627093,
+    "evidenceIds" : [ "asr-7" ]
+  }, {
+    "startMs" : 4580,
+    "endMs" : 116180,
+    "score" : 0.39771158099398646,
+    "evidenceIds" : [ "asr-3" ]
+  }, {
+    "startMs" : 158540,
+    "endMs" : 264240,
+    "score" : 0.33446424722488693,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 82000,
+    "endMs" : 92000,
+    "score" : 0.3187041125128495,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 227000,
+    "endMs" : 239000,
+    "score" : 0.25990187714783786,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "incident",
+  "span" : 300,
+  "question" : "I1",
+  "kind" : "fact",
+  "requiredEvidenceCount" : 1,
+  "relevantChunkCount" : 1,
+  "firstRelevantRank" : 1,
+  "bestRelevantRank" : 1,
+  "atK" : {
+    "1" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "3" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 0,
+    "endMs" : 300000,
+    "score" : 0.622227757604278,
+    "evidenceIds" : [ "asr-0" ]
+  }, {
+    "startMs" : 300000,
+    "endMs" : 600000,
+    "score" : 0.5896655218411806,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "incident",
+  "span" : 300,
+  "question" : "I2",
+  "kind" : "cross",
+  "requiredEvidenceCount" : 2,
+  "relevantChunkCount" : 1,
+  "firstRelevantRank" : 2,
+  "bestRelevantRank" : 2,
+  "atK" : {
+    "1" : {
+      "recall" : 0.0,
+      "ndcg" : 0.0,
+      "evidenceRecall" : 0.0
+    },
+    "3" : {
+      "recall" : 1.0,
+      "ndcg" : 0.6309297535714574,
+      "evidenceRecall" : 1.0
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 0.6309297535714574,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 300000,
+    "endMs" : 600000,
+    "score" : 0.6483160761463624,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 0,
+    "endMs" : 300000,
+    "score" : 0.5682055836969422,
+    "evidenceIds" : [ "asr-1", "asr-5" ]
+  } ]
+}, {
+  "media" : "incident",
+  "span" : 300,
+  "question" : "I3",
+  "kind" : "ocr",
+  "requiredEvidenceCount" : 1,
+  "relevantChunkCount" : 1,
+  "firstRelevantRank" : 1,
+  "bestRelevantRank" : 1,
+  "atK" : {
+    "1" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "3" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 0,
+    "endMs" : 300000,
+    "score" : 0.47936567127805063,
+    "evidenceIds" : [ "ocr-82" ]
+  }, {
+    "startMs" : 300000,
+    "endMs" : 600000,
+    "score" : 0.3250171576672295,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "incident",
+  "span" : 300,
+  "question" : "I4",
+  "kind" : "cross",
+  "requiredEvidenceCount" : 2,
+  "relevantChunkCount" : 2,
+  "firstRelevantRank" : 1,
+  "bestRelevantRank" : 1,
+  "atK" : {
+    "1" : {
+      "recall" : 0.5,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 0.5
+    },
+    "3" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 300000,
+    "endMs" : 600000,
+    "score" : 0.4937428891864033,
+    "evidenceIds" : [ "asr-7" ]
+  }, {
+    "startMs" : 0,
+    "endMs" : 300000,
+    "score" : 0.3779405025854755,
+    "evidenceIds" : [ "asr-3" ]
+  } ]
+}, {
+  "media" : "inventory",
+  "span" : 30,
+  "question" : "W1",
+  "kind" : "fact",
+  "requiredEvidenceCount" : 1,
+  "relevantChunkCount" : 1,
+  "firstRelevantRank" : 3,
+  "bestRelevantRank" : 3,
+  "atK" : {
+    "1" : {
+      "recall" : 0.0,
+      "ndcg" : 0.0,
+      "evidenceRecall" : 0.0
+    },
+    "3" : {
+      "recall" : 1.0,
+      "ndcg" : 0.5,
+      "evidenceRecall" : 1.0
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 0.5,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 200000,
+    "endMs" : 208000,
+    "score" : 0.5556913606336721,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 320000,
+    "endMs" : 328000,
+    "score" : 0.5547728437579832,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 2580,
+    "endMs" : 32040,
+    "score" : 0.5519067689353995,
+    "evidenceIds" : [ "asr-0" ]
+  }, {
+    "startMs" : 272000,
+    "endMs" : 280000,
+    "score" : 0.5455529032436914,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 392000,
+    "endMs" : 400000,
+    "score" : 0.4972620969376124,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 296000,
+    "endMs" : 304000,
+    "score" : 0.4742511021242589,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 368000,
+    "endMs" : 376000,
+    "score" : 0.378510340014138,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 108000,
+    "endMs" : 123000,
+    "score" : 0.33398001607347294,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 37620,
+    "endMs" : 57920,
+    "score" : 0.33342523176009486,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 166620,
+    "endMs" : 173360,
+    "score" : 0.33132336884183405,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 135560,
+    "endMs" : 141080,
+    "score" : 0.32459860332562507,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 344000,
+    "endMs" : 352000,
+    "score" : 0.322438381081836,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 224000,
+    "endMs" : 232000,
+    "score" : 0.3139459293497255,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 77620,
+    "endMs" : 83820,
+    "score" : 0.29303929671110696,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 248000,
+    "endMs" : 256000,
+    "score" : 0.26717390890810416,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 93000,
+    "endMs" : 108000,
+    "score" : 0.23490237988130405,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 416000,
+    "endMs" : 424000,
+    "score" : 0.22247890485601732,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "inventory",
+  "span" : 30,
+  "question" : "W2",
+  "kind" : "cross",
+  "requiredEvidenceCount" : 2,
+  "relevantChunkCount" : 2,
+  "firstRelevantRank" : 5,
+  "bestRelevantRank" : 5,
+  "atK" : {
+    "1" : {
+      "recall" : 0.0,
+      "ndcg" : 0.0,
+      "evidenceRecall" : 0.0
+    },
+    "3" : {
+      "recall" : 0.0,
+      "ndcg" : 0.0,
+      "evidenceRecall" : 0.0
+    },
+    "5" : {
+      "recall" : 0.5,
+      "ndcg" : 0.23719771276929624,
+      "evidenceRecall" : 0.5
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 224000,
+    "endMs" : 232000,
+    "score" : 0.5777496245670195,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 368000,
+    "endMs" : 376000,
+    "score" : 0.47607288551095706,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 416000,
+    "endMs" : 424000,
+    "score" : 0.4707056671797325,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 344000,
+    "endMs" : 352000,
+    "score" : 0.45733976331143633,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 2580,
+    "endMs" : 32040,
+    "score" : 0.3984950891975138,
+    "evidenceIds" : [ "asr-2" ]
+  }, {
+    "startMs" : 248000,
+    "endMs" : 256000,
+    "score" : 0.3949515354117501,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 135560,
+    "endMs" : 141080,
+    "score" : 0.3936598446760489,
+    "evidenceIds" : [ "asr-6" ]
+  }, {
+    "startMs" : 392000,
+    "endMs" : 400000,
+    "score" : 0.3828091175926264,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 296000,
+    "endMs" : 304000,
+    "score" : 0.3688247776223819,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 77620,
+    "endMs" : 83820,
+    "score" : 0.3569490196074253,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 272000,
+    "endMs" : 280000,
+    "score" : 0.3143510866798202,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 37620,
+    "endMs" : 57920,
+    "score" : 0.2855491468053078,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 200000,
+    "endMs" : 208000,
+    "score" : 0.2695158611532358,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 108000,
+    "endMs" : 123000,
+    "score" : 0.2671801784306974,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 320000,
+    "endMs" : 328000,
+    "score" : 0.2547301795200978,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 166620,
+    "endMs" : 173360,
+    "score" : 0.24946148899341483,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 93000,
+    "endMs" : 108000,
+    "score" : 0.20044058705874715,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "inventory",
+  "span" : 30,
+  "question" : "W3",
+  "kind" : "ocr",
+  "requiredEvidenceCount" : 1,
+  "relevantChunkCount" : 1,
+  "firstRelevantRank" : 2,
+  "bestRelevantRank" : 2,
+  "atK" : {
+    "1" : {
+      "recall" : 0.0,
+      "ndcg" : 0.0,
+      "evidenceRecall" : 0.0
+    },
+    "3" : {
+      "recall" : 1.0,
+      "ndcg" : 0.6309297535714574,
+      "evidenceRecall" : 1.0
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 0.6309297535714574,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 37620,
+    "endMs" : 57920,
+    "score" : 0.4756224997682444,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 93000,
+    "endMs" : 108000,
+    "score" : 0.473879012135636,
+    "evidenceIds" : [ "ocr-93" ]
+  }, {
+    "startMs" : 296000,
+    "endMs" : 304000,
+    "score" : 0.3944621591720896,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 2580,
+    "endMs" : 32040,
+    "score" : 0.364238690279986,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 108000,
+    "endMs" : 123000,
+    "score" : 0.34990743096559795,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 344000,
+    "endMs" : 352000,
+    "score" : 0.3481753047757452,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 200000,
+    "endMs" : 208000,
+    "score" : 0.3274882704578363,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 320000,
+    "endMs" : 328000,
+    "score" : 0.31381730816537634,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 224000,
+    "endMs" : 232000,
+    "score" : 0.31177564469883995,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 392000,
+    "endMs" : 400000,
+    "score" : 0.3075278794927711,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 135560,
+    "endMs" : 141080,
+    "score" : 0.30545408747864006,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 368000,
+    "endMs" : 376000,
+    "score" : 0.3044287006881583,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 272000,
+    "endMs" : 280000,
+    "score" : 0.29843110506604276,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 77620,
+    "endMs" : 83820,
+    "score" : 0.2967166658349575,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 166620,
+    "endMs" : 173360,
+    "score" : 0.29012990844903613,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 248000,
+    "endMs" : 256000,
+    "score" : 0.23390847613755927,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 416000,
+    "endMs" : 424000,
+    "score" : 0.2073984027068787,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "inventory",
+  "span" : 30,
+  "question" : "W4",
+  "kind" : "ocr",
+  "requiredEvidenceCount" : 1,
+  "relevantChunkCount" : 1,
+  "firstRelevantRank" : 1,
+  "bestRelevantRank" : 1,
+  "atK" : {
+    "1" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "3" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 108000,
+    "endMs" : 123000,
+    "score" : 0.5580988725790463,
+    "evidenceIds" : [ "ocr-108" ]
+  }, {
+    "startMs" : 272000,
+    "endMs" : 280000,
+    "score" : 0.4638763629574157,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 200000,
+    "endMs" : 208000,
+    "score" : 0.46371120390543247,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 37620,
+    "endMs" : 57920,
+    "score" : 0.4172285054912334,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 296000,
+    "endMs" : 304000,
+    "score" : 0.3981437681810103,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 2580,
+    "endMs" : 32040,
+    "score" : 0.3815829136761531,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 368000,
+    "endMs" : 376000,
+    "score" : 0.33509411508852643,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 320000,
+    "endMs" : 328000,
+    "score" : 0.3329490848823649,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 392000,
+    "endMs" : 400000,
+    "score" : 0.33232159573734193,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 224000,
+    "endMs" : 232000,
+    "score" : 0.3204130972657308,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 344000,
+    "endMs" : 352000,
+    "score" : 0.31073199727113243,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 248000,
+    "endMs" : 256000,
+    "score" : 0.30432938589094055,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 135560,
+    "endMs" : 141080,
+    "score" : 0.29882146271636856,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 166620,
+    "endMs" : 173360,
+    "score" : 0.29795413749345634,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 93000,
+    "endMs" : 108000,
+    "score" : 0.28725998152441296,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 77620,
+    "endMs" : 83820,
+    "score" : 0.2864019974895677,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 416000,
+    "endMs" : 424000,
+    "score" : 0.21451394581508526,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "inventory",
+  "span" : 60,
+  "question" : "W1",
+  "kind" : "fact",
+  "requiredEvidenceCount" : 1,
+  "relevantChunkCount" : 1,
+  "firstRelevantRank" : 2,
+  "bestRelevantRank" : 2,
+  "atK" : {
+    "1" : {
+      "recall" : 0.0,
+      "ndcg" : 0.0,
+      "evidenceRecall" : 0.0
+    },
+    "3" : {
+      "recall" : 1.0,
+      "ndcg" : 0.6309297535714574,
+      "evidenceRecall" : 1.0
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 0.6309297535714574,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 272000,
+    "endMs" : 328000,
+    "score" : 0.6266075662365229,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 2580,
+    "endMs" : 57920,
+    "score" : 0.5457009257892607,
+    "evidenceIds" : [ "asr-0" ]
+  }, {
+    "startMs" : 200000,
+    "endMs" : 256000,
+    "score" : 0.5097970129672056,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 344000,
+    "endMs" : 400000,
+    "score" : 0.4751496859335326,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 135560,
+    "endMs" : 173360,
+    "score" : 0.34514655324441645,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 77620,
+    "endMs" : 83820,
+    "score" : 0.2980291681757219,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 93000,
+    "endMs" : 108000,
+    "score" : 0.26868695828893474,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 108000,
+    "endMs" : 123000,
+    "score" : 0.244882954700824,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 416000,
+    "endMs" : 424000,
+    "score" : 0.2301554966015893,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "inventory",
+  "span" : 60,
+  "question" : "W2",
+  "kind" : "cross",
+  "requiredEvidenceCount" : 2,
+  "relevantChunkCount" : 2,
+  "firstRelevantRank" : 4,
+  "bestRelevantRank" : 4,
+  "atK" : {
+    "1" : {
+      "recall" : 0.0,
+      "ndcg" : 0.0,
+      "evidenceRecall" : 0.0
+    },
+    "3" : {
+      "recall" : 0.0,
+      "ndcg" : 0.0,
+      "evidenceRecall" : 0.0
+    },
+    "5" : {
+      "recall" : 0.5,
+      "ndcg" : 0.2640681225725909,
+      "evidenceRecall" : 0.5
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 344000,
+    "endMs" : 400000,
+    "score" : 0.5048883474806825,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 416000,
+    "endMs" : 424000,
+    "score" : 0.5018336292658873,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 200000,
+    "endMs" : 256000,
+    "score" : 0.48368389226542235,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 2580,
+    "endMs" : 57920,
+    "score" : 0.4006197432868812,
+    "evidenceIds" : [ "asr-2" ]
+  }, {
+    "startMs" : 77620,
+    "endMs" : 83820,
+    "score" : 0.3550237825706574,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 135560,
+    "endMs" : 173360,
+    "score" : 0.345117019438549,
+    "evidenceIds" : [ "asr-6" ]
+  }, {
+    "startMs" : 272000,
+    "endMs" : 328000,
+    "score" : 0.3240395652693386,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 93000,
+    "endMs" : 108000,
+    "score" : 0.23356114901160427,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 108000,
+    "endMs" : 123000,
+    "score" : 0.19851153787258932,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "inventory",
+  "span" : 60,
+  "question" : "W3",
+  "kind" : "ocr",
+  "requiredEvidenceCount" : 1,
+  "relevantChunkCount" : 1,
+  "firstRelevantRank" : 1,
+  "bestRelevantRank" : 1,
+  "atK" : {
+    "1" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "3" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 93000,
+    "endMs" : 108000,
+    "score" : 0.5212756618189013,
+    "evidenceIds" : [ "ocr-93" ]
+  }, {
+    "startMs" : 2580,
+    "endMs" : 57920,
+    "score" : 0.4162363399018128,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 272000,
+    "endMs" : 328000,
+    "score" : 0.38243965323141266,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 344000,
+    "endMs" : 400000,
+    "score" : 0.3357920795243151,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 135560,
+    "endMs" : 173360,
+    "score" : 0.32125338786963853,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 200000,
+    "endMs" : 256000,
+    "score" : 0.31028586555941656,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 77620,
+    "endMs" : 83820,
+    "score" : 0.2946640792557695,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 108000,
+    "endMs" : 123000,
+    "score" : 0.26162905365834704,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 416000,
+    "endMs" : 424000,
+    "score" : 0.22462988447175947,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "inventory",
+  "span" : 60,
+  "question" : "W4",
+  "kind" : "ocr",
+  "requiredEvidenceCount" : 1,
+  "relevantChunkCount" : 1,
+  "firstRelevantRank" : 2,
+  "bestRelevantRank" : 2,
+  "atK" : {
+    "1" : {
+      "recall" : 0.0,
+      "ndcg" : 0.0,
+      "evidenceRecall" : 0.0
+    },
+    "3" : {
+      "recall" : 1.0,
+      "ndcg" : 0.6309297535714574,
+      "evidenceRecall" : 1.0
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 0.6309297535714574,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 272000,
+    "endMs" : 328000,
+    "score" : 0.5231752967326675,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 108000,
+    "endMs" : 123000,
+    "score" : 0.4732661558266867,
+    "evidenceIds" : [ "ocr-108" ]
+  }, {
+    "startMs" : 200000,
+    "endMs" : 256000,
+    "score" : 0.44719474636682677,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 2580,
+    "endMs" : 57920,
+    "score" : 0.4092813039908436,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 93000,
+    "endMs" : 108000,
+    "score" : 0.3329929340636989,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 344000,
+    "endMs" : 400000,
+    "score" : 0.3281722186418237,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 135560,
+    "endMs" : 173360,
+    "score" : 0.31568644525250955,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 77620,
+    "endMs" : 83820,
+    "score" : 0.28713516752903834,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 416000,
+    "endMs" : 424000,
+    "score" : 0.2323704551239851,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "inventory",
+  "span" : 120,
+  "question" : "W1",
+  "kind" : "fact",
+  "requiredEvidenceCount" : 1,
+  "relevantChunkCount" : 1,
+  "firstRelevantRank" : 2,
+  "bestRelevantRank" : 2,
+  "atK" : {
+    "1" : {
+      "recall" : 0.0,
+      "ndcg" : 0.0,
+      "evidenceRecall" : 0.0
+    },
+    "3" : {
+      "recall" : 1.0,
+      "ndcg" : 0.6309297535714574,
+      "evidenceRecall" : 1.0
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 0.6309297535714574,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 248000,
+    "endMs" : 352000,
+    "score" : 0.5269743067098731,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 2580,
+    "endMs" : 83820,
+    "score" : 0.5254473442343598,
+    "evidenceIds" : [ "asr-0" ]
+  }, {
+    "startMs" : 135560,
+    "endMs" : 232000,
+    "score" : 0.5015295547601384,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 368000,
+    "endMs" : 424000,
+    "score" : 0.42153087510985965,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 93000,
+    "endMs" : 108000,
+    "score" : 0.26598556396210576,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 108000,
+    "endMs" : 123000,
+    "score" : 0.25706167091392657,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "inventory",
+  "span" : 120,
+  "question" : "W2",
+  "kind" : "cross",
+  "requiredEvidenceCount" : 2,
+  "relevantChunkCount" : 2,
+  "firstRelevantRank" : 2,
+  "bestRelevantRank" : 2,
+  "atK" : {
+    "1" : {
+      "recall" : 0.0,
+      "ndcg" : 0.0,
+      "evidenceRecall" : 0.0
+    },
+    "3" : {
+      "recall" : 1.0,
+      "ndcg" : 0.6934264036172708,
+      "evidenceRecall" : 1.0
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 0.6934264036172708,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 368000,
+    "endMs" : 424000,
+    "score" : 0.5666909138333496,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 2580,
+    "endMs" : 83820,
+    "score" : 0.45524929782568907,
+    "evidenceIds" : [ "asr-2" ]
+  }, {
+    "startMs" : 135560,
+    "endMs" : 232000,
+    "score" : 0.4294055324294716,
+    "evidenceIds" : [ "asr-6" ]
+  }, {
+    "startMs" : 248000,
+    "endMs" : 352000,
+    "score" : 0.416851948340569,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 93000,
+    "endMs" : 108000,
+    "score" : 0.2410556618579443,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 108000,
+    "endMs" : 123000,
+    "score" : 0.2302202987439038,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "inventory",
+  "span" : 120,
+  "question" : "W3",
+  "kind" : "ocr",
+  "requiredEvidenceCount" : 1,
+  "relevantChunkCount" : 1,
+  "firstRelevantRank" : 1,
+  "bestRelevantRank" : 1,
+  "atK" : {
+    "1" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "3" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 93000,
+    "endMs" : 108000,
+    "score" : 0.5923884571662644,
+    "evidenceIds" : [ "ocr-93" ]
+  }, {
+    "startMs" : 2580,
+    "endMs" : 83820,
+    "score" : 0.42138028794623855,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 248000,
+    "endMs" : 352000,
+    "score" : 0.3871951708954157,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 135560,
+    "endMs" : 232000,
+    "score" : 0.33448321509204065,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 108000,
+    "endMs" : 123000,
+    "score" : 0.2818419828386055,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 368000,
+    "endMs" : 424000,
+    "score" : 0.28171281736651455,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "inventory",
+  "span" : 120,
+  "question" : "W4",
+  "kind" : "ocr",
+  "requiredEvidenceCount" : 1,
+  "relevantChunkCount" : 1,
+  "firstRelevantRank" : 2,
+  "bestRelevantRank" : 2,
+  "atK" : {
+    "1" : {
+      "recall" : 0.0,
+      "ndcg" : 0.0,
+      "evidenceRecall" : 0.0
+    },
+    "3" : {
+      "recall" : 1.0,
+      "ndcg" : 0.6309297535714574,
+      "evidenceRecall" : 1.0
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 0.6309297535714574,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 248000,
+    "endMs" : 352000,
+    "score" : 0.5146795364465999,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 108000,
+    "endMs" : 123000,
+    "score" : 0.4813496093661597,
+    "evidenceIds" : [ "ocr-108" ]
+  }, {
+    "startMs" : 135560,
+    "endMs" : 232000,
+    "score" : 0.4077067265736747,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 93000,
+    "endMs" : 108000,
+    "score" : 0.4023690891627038,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 2580,
+    "endMs" : 83820,
+    "score" : 0.4021992120407668,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 368000,
+    "endMs" : 424000,
+    "score" : 0.3020267984111537,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "inventory",
+  "span" : 300,
+  "question" : "W1",
+  "kind" : "fact",
+  "requiredEvidenceCount" : 1,
+  "relevantChunkCount" : 1,
+  "firstRelevantRank" : 1,
+  "bestRelevantRank" : 1,
+  "atK" : {
+    "1" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "3" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 0,
+    "endMs" : 300000,
+    "score" : 0.5224845202295184,
+    "evidenceIds" : [ "asr-0" ]
+  }, {
+    "startMs" : 300000,
+    "endMs" : 600000,
+    "score" : 0.5207841727056722,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "inventory",
+  "span" : 300,
+  "question" : "W2",
+  "kind" : "cross",
+  "requiredEvidenceCount" : 2,
+  "relevantChunkCount" : 1,
+  "firstRelevantRank" : 2,
+  "bestRelevantRank" : 2,
+  "atK" : {
+    "1" : {
+      "recall" : 0.0,
+      "ndcg" : 0.0,
+      "evidenceRecall" : 0.0
+    },
+    "3" : {
+      "recall" : 1.0,
+      "ndcg" : 0.6309297535714574,
+      "evidenceRecall" : 1.0
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 0.6309297535714574,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 300000,
+    "endMs" : 600000,
+    "score" : 0.5859051783732494,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 0,
+    "endMs" : 300000,
+    "score" : 0.4583476484016717,
+    "evidenceIds" : [ "asr-2", "asr-6" ]
+  } ]
+}, {
+  "media" : "inventory",
+  "span" : 300,
+  "question" : "W3",
+  "kind" : "ocr",
+  "requiredEvidenceCount" : 1,
+  "relevantChunkCount" : 1,
+  "firstRelevantRank" : 1,
+  "bestRelevantRank" : 1,
+  "atK" : {
+    "1" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "3" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 0,
+    "endMs" : 300000,
+    "score" : 0.543489465911884,
+    "evidenceIds" : [ "ocr-93" ]
+  }, {
+    "startMs" : 300000,
+    "endMs" : 600000,
+    "score" : 0.33340203842313026,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "inventory",
+  "span" : 300,
+  "question" : "W4",
+  "kind" : "ocr",
+  "requiredEvidenceCount" : 1,
+  "relevantChunkCount" : 1,
+  "firstRelevantRank" : 1,
+  "bestRelevantRank" : 1,
+  "atK" : {
+    "1" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "3" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 0,
+    "endMs" : 300000,
+    "score" : 0.6314584088747223,
+    "evidenceIds" : [ "ocr-108" ]
+  }, {
+    "startMs" : 300000,
+    "endMs" : 600000,
+    "score" : 0.33315536644769633,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "quality",
+  "span" : 30,
+  "question" : "Q1",
+  "kind" : "fact",
+  "requiredEvidenceCount" : 1,
+  "relevantChunkCount" : 1,
+  "firstRelevantRank" : 1,
+  "bestRelevantRank" : 1,
+  "atK" : {
+    "1" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "3" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 46580,
+    "endMs" : 53260,
+    "score" : 0.6176204561169513,
+    "evidenceIds" : [ "asr-1" ]
+  }, {
+    "startMs" : 314000,
+    "endMs" : 322000,
+    "score" : 0.48927682127351946,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 386000,
+    "endMs" : 394000,
+    "score" : 0.48723920048293273,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 266000,
+    "endMs" : 274000,
+    "score" : 0.4328097232613212,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 90620,
+    "endMs" : 96720,
+    "score" : 0.3466488681676202,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 290000,
+    "endMs" : 298000,
+    "score" : 0.3305436099986473,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 482000,
+    "endMs" : 490000,
+    "score" : 0.3285063789640053,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 362000,
+    "endMs" : 370000,
+    "score" : 0.30546252205300645,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 458000,
+    "endMs" : 466000,
+    "score" : 0.3016359495270772,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 188620,
+    "endMs" : 195120,
+    "score" : 0.27818094436777147,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 8640,
+    "endMs" : 14220,
+    "score" : 0.2642702209617992,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 410000,
+    "endMs" : 418000,
+    "score" : 0.26017565363382555,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 434000,
+    "endMs" : 442000,
+    "score" : 0.235128710207416,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 338000,
+    "endMs" : 346000,
+    "score" : 0.23451409305348353,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 229600,
+    "endMs" : 235780,
+    "score" : 0.22690038263904022,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 147560,
+    "endMs" : 155260,
+    "score" : 0.22359821169105182,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 210000,
+    "endMs" : 224000,
+    "score" : 0.2116216920555876,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 67000,
+    "endMs" : 81000,
+    "score" : 0.17450926474804576,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 118000,
+    "endMs" : 132000,
+    "score" : 0.17107837177167937,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "quality",
+  "span" : 30,
+  "question" : "Q2",
+  "kind" : "cross",
+  "requiredEvidenceCount" : 2,
+  "relevantChunkCount" : 2,
+  "firstRelevantRank" : 3,
+  "bestRelevantRank" : 3,
+  "atK" : {
+    "1" : {
+      "recall" : 0.0,
+      "ndcg" : 0.0,
+      "evidenceRecall" : 0.0
+    },
+    "3" : {
+      "recall" : 0.5,
+      "ndcg" : 0.30657359638272924,
+      "evidenceRecall" : 0.5
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 0.5706417189553201,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 290000,
+    "endMs" : 298000,
+    "score" : 0.5722966271251569,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 410000,
+    "endMs" : 418000,
+    "score" : 0.5150502420048148,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 90620,
+    "endMs" : 96720,
+    "score" : 0.5117502201267407,
+    "evidenceIds" : [ "asr-2" ]
+  }, {
+    "startMs" : 188620,
+    "endMs" : 195120,
+    "score" : 0.5109937595384192,
+    "evidenceIds" : [ "asr-4" ]
+  }, {
+    "startMs" : 458000,
+    "endMs" : 466000,
+    "score" : 0.5057466852136687,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 147560,
+    "endMs" : 155260,
+    "score" : 0.4475515514107467,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 482000,
+    "endMs" : 490000,
+    "score" : 0.4439678582531038,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 8640,
+    "endMs" : 14220,
+    "score" : 0.4280626346024387,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 338000,
+    "endMs" : 346000,
+    "score" : 0.42705328412591864,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 386000,
+    "endMs" : 394000,
+    "score" : 0.38901139319738537,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 229600,
+    "endMs" : 235780,
+    "score" : 0.3886553718841814,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 46580,
+    "endMs" : 53260,
+    "score" : 0.3763615003449563,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 434000,
+    "endMs" : 442000,
+    "score" : 0.36452772304606323,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 314000,
+    "endMs" : 322000,
+    "score" : 0.36379409763580417,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 362000,
+    "endMs" : 370000,
+    "score" : 0.3510897225286278,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 266000,
+    "endMs" : 274000,
+    "score" : 0.33129958209327104,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 210000,
+    "endMs" : 224000,
+    "score" : 0.30677670542059055,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 67000,
+    "endMs" : 81000,
+    "score" : 0.2984475892993348,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 118000,
+    "endMs" : 132000,
+    "score" : 0.2946294323384688,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "quality",
+  "span" : 30,
+  "question" : "Q3",
+  "kind" : "ocr",
+  "requiredEvidenceCount" : 1,
+  "relevantChunkCount" : 1,
+  "firstRelevantRank" : 1,
+  "bestRelevantRank" : 1,
+  "atK" : {
+    "1" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "3" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 118000,
+    "endMs" : 132000,
+    "score" : 0.5942260941476658,
+    "evidenceIds" : [ "ocr-118" ]
+  }, {
+    "startMs" : 210000,
+    "endMs" : 224000,
+    "score" : 0.3162923813523733,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 188620,
+    "endMs" : 195120,
+    "score" : 0.30408792301439524,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 67000,
+    "endMs" : 81000,
+    "score" : 0.30175477908609444,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 229600,
+    "endMs" : 235780,
+    "score" : 0.2883282331181488,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 147560,
+    "endMs" : 155260,
+    "score" : 0.2843563256275695,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 266000,
+    "endMs" : 274000,
+    "score" : 0.2814032028319225,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 386000,
+    "endMs" : 394000,
+    "score" : 0.2747869726722429,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 90620,
+    "endMs" : 96720,
+    "score" : 0.27383374565957747,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 458000,
+    "endMs" : 466000,
+    "score" : 0.27232761332643796,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 46580,
+    "endMs" : 53260,
+    "score" : 0.2709619871532081,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 290000,
+    "endMs" : 298000,
+    "score" : 0.25729404434151604,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 410000,
+    "endMs" : 418000,
+    "score" : 0.25383039416598485,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 314000,
+    "endMs" : 322000,
+    "score" : 0.2523619488010376,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 362000,
+    "endMs" : 370000,
+    "score" : 0.24628674973624784,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 482000,
+    "endMs" : 490000,
+    "score" : 0.22994787542711959,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 338000,
+    "endMs" : 346000,
+    "score" : 0.22455335884675373,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 8640,
+    "endMs" : 14220,
+    "score" : 0.22066217800950869,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 434000,
+    "endMs" : 442000,
+    "score" : 0.19742166948711407,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "quality",
+  "span" : 30,
+  "question" : "Q4",
+  "kind" : "mixed",
+  "requiredEvidenceCount" : 2,
+  "relevantChunkCount" : 2,
+  "firstRelevantRank" : 1,
+  "bestRelevantRank" : 1,
+  "atK" : {
+    "1" : {
+      "recall" : 0.5,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 0.5
+    },
+    "3" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 8640,
+    "endMs" : 14220,
+    "score" : 0.6289851283967371,
+    "evidenceIds" : [ "asr-0" ]
+  }, {
+    "startMs" : 67000,
+    "endMs" : 81000,
+    "score" : 0.5487095319045716,
+    "evidenceIds" : [ "ocr-67" ]
+  }, {
+    "startMs" : 266000,
+    "endMs" : 274000,
+    "score" : 0.5060126852519512,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 482000,
+    "endMs" : 490000,
+    "score" : 0.5043669166448231,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 434000,
+    "endMs" : 442000,
+    "score" : 0.4775408890082211,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 314000,
+    "endMs" : 322000,
+    "score" : 0.43459264356928295,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 386000,
+    "endMs" : 394000,
+    "score" : 0.4187754482908954,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 410000,
+    "endMs" : 418000,
+    "score" : 0.39221847998632053,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 229600,
+    "endMs" : 235780,
+    "score" : 0.3574365728901138,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 188620,
+    "endMs" : 195120,
+    "score" : 0.3559124283541804,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 362000,
+    "endMs" : 370000,
+    "score" : 0.34574269040911065,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 46580,
+    "endMs" : 53260,
+    "score" : 0.3413365110496347,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 90620,
+    "endMs" : 96720,
+    "score" : 0.3357815469006129,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 210000,
+    "endMs" : 224000,
+    "score" : 0.3342414128559037,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 147560,
+    "endMs" : 155260,
+    "score" : 0.33240196544313133,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 458000,
+    "endMs" : 466000,
+    "score" : 0.30384194312656004,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 290000,
+    "endMs" : 298000,
+    "score" : 0.29775299101043295,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 118000,
+    "endMs" : 132000,
+    "score" : 0.2895025902830634,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 338000,
+    "endMs" : 346000,
+    "score" : 0.27382768645622707,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "quality",
+  "span" : 60,
+  "question" : "Q1",
+  "kind" : "fact",
+  "requiredEvidenceCount" : 1,
+  "relevantChunkCount" : 1,
+  "firstRelevantRank" : 1,
+  "bestRelevantRank" : 1,
+  "atK" : {
+    "1" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "3" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 8640,
+    "endMs" : 53260,
+    "score" : 0.48140811099246944,
+    "evidenceIds" : [ "asr-1" ]
+  }, {
+    "startMs" : 362000,
+    "endMs" : 418000,
+    "score" : 0.4532562746269372,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 290000,
+    "endMs" : 346000,
+    "score" : 0.437747276270322,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 229600,
+    "endMs" : 274000,
+    "score" : 0.39840933747036256,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 434000,
+    "endMs" : 490000,
+    "score" : 0.33938856156881037,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 90620,
+    "endMs" : 96720,
+    "score" : 0.32656028889409866,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 147560,
+    "endMs" : 195120,
+    "score" : 0.23495064607788002,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 210000,
+    "endMs" : 224000,
+    "score" : 0.2256162003017025,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 118000,
+    "endMs" : 132000,
+    "score" : 0.1521148126276919,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 67000,
+    "endMs" : 81000,
+    "score" : 0.13208533496111924,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "quality",
+  "span" : 60,
+  "question" : "Q2",
+  "kind" : "cross",
+  "requiredEvidenceCount" : 2,
+  "relevantChunkCount" : 2,
+  "firstRelevantRank" : 4,
+  "bestRelevantRank" : 4,
+  "atK" : {
+    "1" : {
+      "recall" : 0.0,
+      "ndcg" : 0.0,
+      "evidenceRecall" : 0.0
+    },
+    "3" : {
+      "recall" : 0.0,
+      "ndcg" : 0.0,
+      "evidenceRecall" : 0.0
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 0.5012658353418872,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 434000,
+    "endMs" : 490000,
+    "score" : 0.6361748846085735,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 290000,
+    "endMs" : 346000,
+    "score" : 0.6054336099316866,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 362000,
+    "endMs" : 418000,
+    "score" : 0.5003757501947628,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 90620,
+    "endMs" : 96720,
+    "score" : 0.488499671141001,
+    "evidenceIds" : [ "asr-2" ]
+  }, {
+    "startMs" : 147560,
+    "endMs" : 195120,
+    "score" : 0.46319201560831447,
+    "evidenceIds" : [ "asr-4" ]
+  }, {
+    "startMs" : 8640,
+    "endMs" : 53260,
+    "score" : 0.4629507698595515,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 229600,
+    "endMs" : 274000,
+    "score" : 0.4147894524750373,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 210000,
+    "endMs" : 224000,
+    "score" : 0.2902673498830264,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 118000,
+    "endMs" : 132000,
+    "score" : 0.2604719551629518,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 67000,
+    "endMs" : 81000,
+    "score" : 0.250443305696746,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "quality",
+  "span" : 60,
+  "question" : "Q3",
+  "kind" : "ocr",
+  "requiredEvidenceCount" : 1,
+  "relevantChunkCount" : 1,
+  "firstRelevantRank" : 1,
+  "bestRelevantRank" : 1,
+  "atK" : {
+    "1" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "3" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 118000,
+    "endMs" : 132000,
+    "score" : 0.5907360227387575,
+    "evidenceIds" : [ "ocr-118" ]
+  }, {
+    "startMs" : 229600,
+    "endMs" : 274000,
+    "score" : 0.28705449023550905,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 67000,
+    "endMs" : 81000,
+    "score" : 0.280333334641595,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 210000,
+    "endMs" : 224000,
+    "score" : 0.2794739950775219,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 362000,
+    "endMs" : 418000,
+    "score" : 0.27153166186978933,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 434000,
+    "endMs" : 490000,
+    "score" : 0.2693358818032914,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 290000,
+    "endMs" : 346000,
+    "score" : 0.2664934847369955,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 90620,
+    "endMs" : 96720,
+    "score" : 0.2651717615849872,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 147560,
+    "endMs" : 195120,
+    "score" : 0.25783917266380096,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 8640,
+    "endMs" : 53260,
+    "score" : 0.24364028931069998,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "quality",
+  "span" : 60,
+  "question" : "Q4",
+  "kind" : "mixed",
+  "requiredEvidenceCount" : 2,
+  "relevantChunkCount" : 2,
+  "firstRelevantRank" : 1,
+  "bestRelevantRank" : 1,
+  "atK" : {
+    "1" : {
+      "recall" : 0.5,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 0.5
+    },
+    "3" : {
+      "recall" : 1.0,
+      "ndcg" : 0.9197207891481877,
+      "evidenceRecall" : 1.0
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 0.9197207891481877,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 8640,
+    "endMs" : 53260,
+    "score" : 0.6171785257917413,
+    "evidenceIds" : [ "asr-0" ]
+  }, {
+    "startMs" : 434000,
+    "endMs" : 490000,
+    "score" : 0.5748252075720396,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 67000,
+    "endMs" : 81000,
+    "score" : 0.5260076190325196,
+    "evidenceIds" : [ "ocr-67" ]
+  }, {
+    "startMs" : 229600,
+    "endMs" : 274000,
+    "score" : 0.49890133153746663,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 362000,
+    "endMs" : 418000,
+    "score" : 0.4832865682516123,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 290000,
+    "endMs" : 346000,
+    "score" : 0.47178913647147624,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 90620,
+    "endMs" : 96720,
+    "score" : 0.34411142120896876,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 147560,
+    "endMs" : 195120,
+    "score" : 0.3120300115034761,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 210000,
+    "endMs" : 224000,
+    "score" : 0.3069247624868168,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 118000,
+    "endMs" : 132000,
+    "score" : 0.2734606870357079,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "quality",
+  "span" : 120,
+  "question" : "Q1",
+  "kind" : "fact",
+  "requiredEvidenceCount" : 1,
+  "relevantChunkCount" : 1,
+  "firstRelevantRank" : 1,
+  "bestRelevantRank" : 1,
+  "atK" : {
+    "1" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "3" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 8640,
+    "endMs" : 96720,
+    "score" : 0.47591764342532406,
+    "evidenceIds" : [ "asr-1" ]
+  }, {
+    "startMs" : 266000,
+    "endMs" : 370000,
+    "score" : 0.4609241463245426,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 386000,
+    "endMs" : 490000,
+    "score" : 0.45587890744744014,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 147560,
+    "endMs" : 235780,
+    "score" : 0.23291378851655606,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 210000,
+    "endMs" : 224000,
+    "score" : 0.21648759834458509,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 118000,
+    "endMs" : 132000,
+    "score" : 0.1487830503553041,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 67000,
+    "endMs" : 81000,
+    "score" : 0.14258408769292943,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "quality",
+  "span" : 120,
+  "question" : "Q2",
+  "kind" : "cross",
+  "requiredEvidenceCount" : 2,
+  "relevantChunkCount" : 2,
+  "firstRelevantRank" : 2,
+  "bestRelevantRank" : 2,
+  "atK" : {
+    "1" : {
+      "recall" : 0.0,
+      "ndcg" : 0.0,
+      "evidenceRecall" : 0.0
+    },
+    "3" : {
+      "recall" : 0.5,
+      "ndcg" : 0.38685280723454163,
+      "evidenceRecall" : 0.5
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 0.6509209298071325,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 386000,
+    "endMs" : 490000,
+    "score" : 0.5444632813852863,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 8640,
+    "endMs" : 96720,
+    "score" : 0.5301870090214837,
+    "evidenceIds" : [ "asr-2" ]
+  }, {
+    "startMs" : 266000,
+    "endMs" : 370000,
+    "score" : 0.5165397640557619,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 147560,
+    "endMs" : 235780,
+    "score" : 0.4753735716505247,
+    "evidenceIds" : [ "asr-4" ]
+  }, {
+    "startMs" : 210000,
+    "endMs" : 224000,
+    "score" : 0.3248747206928217,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 118000,
+    "endMs" : 132000,
+    "score" : 0.2682975875044386,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 67000,
+    "endMs" : 81000,
+    "score" : 0.25607657130300343,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "quality",
+  "span" : 120,
+  "question" : "Q3",
+  "kind" : "ocr",
+  "requiredEvidenceCount" : 1,
+  "relevantChunkCount" : 1,
+  "firstRelevantRank" : 1,
+  "bestRelevantRank" : 1,
+  "atK" : {
+    "1" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "3" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 118000,
+    "endMs" : 132000,
+    "score" : 0.5828962527264945,
+    "evidenceIds" : [ "ocr-118" ]
+  }, {
+    "startMs" : 210000,
+    "endMs" : 224000,
+    "score" : 0.31986594178798755,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 67000,
+    "endMs" : 81000,
+    "score" : 0.29236096381512566,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 147560,
+    "endMs" : 235780,
+    "score" : 0.2766968808721612,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 386000,
+    "endMs" : 490000,
+    "score" : 0.2534716975259754,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 266000,
+    "endMs" : 370000,
+    "score" : 0.2492598953012614,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 8640,
+    "endMs" : 96720,
+    "score" : 0.23809638898493213,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "quality",
+  "span" : 120,
+  "question" : "Q4",
+  "kind" : "mixed",
+  "requiredEvidenceCount" : 2,
+  "relevantChunkCount" : 2,
+  "firstRelevantRank" : 1,
+  "bestRelevantRank" : 1,
+  "atK" : {
+    "1" : {
+      "recall" : 0.5,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 0.5
+    },
+    "3" : {
+      "recall" : 1.0,
+      "ndcg" : 0.9197207891481877,
+      "evidenceRecall" : 1.0
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 0.9197207891481877,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 8640,
+    "endMs" : 96720,
+    "score" : 0.5803552221429518,
+    "evidenceIds" : [ "asr-0" ]
+  }, {
+    "startMs" : 386000,
+    "endMs" : 490000,
+    "score" : 0.5554826725579776,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 67000,
+    "endMs" : 81000,
+    "score" : 0.5291865401088852,
+    "evidenceIds" : [ "ocr-67" ]
+  }, {
+    "startMs" : 266000,
+    "endMs" : 370000,
+    "score" : 0.4992363732321796,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 147560,
+    "endMs" : 235780,
+    "score" : 0.3444928365888159,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 210000,
+    "endMs" : 224000,
+    "score" : 0.33953642753241453,
+    "evidenceIds" : [ ]
+  }, {
+    "startMs" : 118000,
+    "endMs" : 132000,
+    "score" : 0.2722195855997822,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "quality",
+  "span" : 300,
+  "question" : "Q1",
+  "kind" : "fact",
+  "requiredEvidenceCount" : 1,
+  "relevantChunkCount" : 1,
+  "firstRelevantRank" : 1,
+  "bestRelevantRank" : 1,
+  "atK" : {
+    "1" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "3" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 0,
+    "endMs" : 300000,
+    "score" : 0.480994572297342,
+    "evidenceIds" : [ "asr-1" ]
+  }, {
+    "startMs" : 300000,
+    "endMs" : 600000,
+    "score" : 0.46434012682224696,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "quality",
+  "span" : 300,
+  "question" : "Q2",
+  "kind" : "cross",
+  "requiredEvidenceCount" : 2,
+  "relevantChunkCount" : 1,
+  "firstRelevantRank" : 1,
+  "bestRelevantRank" : 1,
+  "atK" : {
+    "1" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "3" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 0,
+    "endMs" : 300000,
+    "score" : 0.5831198446276964,
+    "evidenceIds" : [ "asr-2", "asr-4" ]
+  }, {
+    "startMs" : 300000,
+    "endMs" : 600000,
+    "score" : 0.5388582297923484,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "quality",
+  "span" : 300,
+  "question" : "Q3",
+  "kind" : "ocr",
+  "requiredEvidenceCount" : 1,
+  "relevantChunkCount" : 1,
+  "firstRelevantRank" : 1,
+  "bestRelevantRank" : 1,
+  "atK" : {
+    "1" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "3" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 0,
+    "endMs" : 300000,
+    "score" : 0.4347277325135354,
+    "evidenceIds" : [ "ocr-118" ]
+  }, {
+    "startMs" : 300000,
+    "endMs" : 600000,
+    "score" : 0.24269159864002726,
+    "evidenceIds" : [ ]
+  } ]
+}, {
+  "media" : "quality",
+  "span" : 300,
+  "question" : "Q4",
+  "kind" : "mixed",
+  "requiredEvidenceCount" : 2,
+  "relevantChunkCount" : 1,
+  "firstRelevantRank" : 1,
+  "bestRelevantRank" : 1,
+  "atK" : {
+    "1" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "3" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    },
+    "5" : {
+      "recall" : 1.0,
+      "ndcg" : 1.0,
+      "evidenceRecall" : 1.0
+    }
+  },
+  "rankedChunks" : [ {
+    "startMs" : 0,
+    "endMs" : 300000,
+    "score" : 0.7341620751605126,
+    "evidenceIds" : [ "asr-0", "ocr-67" ]
+  }, {
+    "startMs" : 300000,
+    "endMs" : 600000,
+    "score" : 0.5455641743531663,
+    "evidenceIds" : [ ]
+  } ]
+} ]

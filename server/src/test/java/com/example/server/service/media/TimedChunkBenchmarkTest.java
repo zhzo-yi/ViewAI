@@ -21,6 +21,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -86,6 +87,18 @@ class TimedChunkBenchmarkTest {
 
     @Test
     void compareFrozenEvidence() throws Exception {
+        compareChunks(false);
+    }
+
+    @Test
+    void compareChunkRanking() throws Exception {
+        compareChunks(true);
+    }
+
+    private void compareChunks(boolean rankingOnly) throws Exception {
+        boolean stress = rankingOnly && Boolean.getBoolean("viewai.eval.timed.stress");
+        Map<String, List<String>> distractors = stress ? mapper.readValue(
+                Path.of("../docs/benchmark/timed-chunk-distractors.json").toFile(), new TypeReference<>() {}) : Map.of();
         var calls = new ThreadPoolTaskExecutor();
         calls.setCorePoolSize(8);
         calls.setMaxPoolSize(8);
@@ -111,7 +124,17 @@ class TimedChunkBenchmarkTest {
             doAnswer(invocation -> planCache.get(invocation.<String>getArgument(0))).when(model).planRetrieval(anyString());
 
             var prepared = await(workers, videos.stream().flatMap(video -> ARMS.stream().map(span -> Map.entry(video, span)))
-                    .<Callable<Arm>>map(pair -> () -> prepare(chunker, pair.getKey(), pair.getValue())).toList());
+                    .<Callable<Arm>>map(pair -> () -> prepare(chunker, pair.getKey(), pair.getValue(),
+                            distractors.getOrDefault(pair.getKey().id(), List.of()))).toList());
+            if (rankingOnly) {
+                var rankings = await(workers, prepared.stream()
+                        .flatMap(arm -> arm.video.questions().stream().map(question -> Map.entry(arm, question)))
+                        .<Callable<RankingRow>>map(trial -> () -> rank(retrieval, planCache, embedding,
+                                trial.getKey(), trial.getValue())).toList());
+                String filename = stress ? "timed-chunk-ranking-stress.json" : "timed-chunk-ranking.json";
+                mapper.writerWithDefaultPrettyPrinter().writeValue(output.resolve(filename).toFile(), rankings);
+                return;
+            }
             var rows = await(workers, prepared.stream().flatMap(arm -> arm.video.questions().stream().map(question -> Map.entry(arm, question)))
                     .<Callable<Row>>map(trial -> () -> evaluate(model, retrieval, trial.getKey(), trial.getValue())).toList());
             mapper.writerWithDefaultPrettyPrinter().writeValue(output.resolve("timed-chunk-results.json").toFile(), rows);
@@ -127,8 +150,54 @@ class TimedChunkBenchmarkTest {
         }
     }
 
-    private Arm prepare(VideoChunkingService chunker, MediaCase video, int span) throws IOException {
-        var originals = mapper.readValue(evidencePath(video).toFile(), new TypeReference<List<VideoSegment>>() {});
+    private RankingRow rank(VideoEvidenceRetrievalService retrieval, Map<String, VideoRetrievalIntent> intents,
+                            EmbeddingClient embedding, Arm arm, Question question) {
+        var intent = intents.get(question.question());
+        var vector = embedding.embed(intent.semanticQuery());
+        assertFalse(vector.isEmpty(), "Empty query vector for " + question.id());
+        var gold = question.requires().stream().map(mark -> goldSegment(arm.originals, mark)).toList();
+        // Read the in-memory scoring function before the production Top 3 limit. Stream sorting is
+        // stable, as in retrieve(), so tied scores preserve the original chronological chunk order.
+        var hits = arm.chunks.stream().map(chunk -> {
+                    Double score = ReflectionTestUtils.invokeMethod(retrieval, "score", intent, vector, Map.of(), chunk);
+                    var evidenceIds = gold.stream().filter(evidence -> chunk.rawSegments().stream()
+                                    .anyMatch(segment -> covers(segment, evidence)))
+                            .map(VideoSegment::evidenceId).toList();
+                    return new RankedChunk(chunk.startMs(), chunk.endMs(), Objects.requireNonNull(score), evidenceIds);
+                }).sorted(Comparator.comparingDouble(RankedChunk::score).reversed()).toList();
+        var grades = hits.stream().map(hit -> hit.evidenceIds().size()).toList();
+        var ideal = grades.stream().sorted(Comparator.reverseOrder()).toList();
+        int relevantCount = (int) grades.stream().filter(grade -> grade > 0).count();
+        assertTrue(relevantCount > 0, "No relevant chunk for " + question.id());
+        Map<Integer, RankingAtK> atK = new LinkedHashMap<>();
+        for (int k : List.of(1, 3, 5)) {
+            var top = hits.subList(0, Math.min(k, hits.size()));
+            long relevant = top.stream().filter(hit -> !hit.evidenceIds().isEmpty()).count();
+            long covered = top.stream().flatMap(hit -> hit.evidenceIds().stream()).distinct().count();
+            atK.put(k, new RankingAtK((double) relevant / relevantCount, dcg(grades, k) / dcg(ideal, k),
+                    (double) covered / gold.size()));
+        }
+        int firstRelevant = 1;
+        while (grades.get(firstRelevant - 1) == 0) firstRelevant++;
+        int best = grades.indexOf(ideal.getFirst()) + 1;
+        return new RankingRow(arm.video.id(), arm.span, question.id(), question.kind(), gold.size(), relevantCount,
+                firstRelevant, best, atK, hits);
+    }
+
+    private double dcg(List<Integer> grades, int k) {
+        double total = 0;
+        for (int i = 0; i < Math.min(k, grades.size()); i++) {
+            total += (Math.pow(2, grades.get(i)) - 1) / (Math.log(i + 2) / Math.log(2));
+        }
+        return total;
+    }
+
+    private Arm prepare(VideoChunkingService chunker, MediaCase video, int span, List<String> distractors) throws IOException {
+        var originals = new ArrayList<>(mapper.readValue(evidencePath(video).toFile(), new TypeReference<List<VideoSegment>>() {}));
+        for (int i = 0; i < distractors.size(); i++) {
+            long start = video.duration() * 1000L + 12_000 + i * 24_000L;
+            originals.add(new VideoSegment(start, start + 8_000, distractors.get(i), List.of(), List.of(), "distractor-" + i));
+        }
         var chunks = span == 300 ? chunker.build(legacyBuckets(originals)) : chunker.buildTimed(originals, span * 1000L);
         assertTrue(chunks.stream().noneMatch(chunk -> chunk.embedding().isEmpty()), video.id() + " missing vectors");
         if (span != 300) {
@@ -227,6 +296,11 @@ class TimedChunkBenchmarkTest {
     record Arm(MediaCase video, int span, List<VideoSegment> originals, List<VideoChunk> chunks) {}
     record Row(String media, int span, String question, String kind, boolean recalled, boolean correct, boolean cited,
                boolean passed, int contextChars, AnalysisResult answer, String error) {}
+    record RankedChunk(long startMs, long endMs, double score, List<String> evidenceIds) {}
+    record RankingAtK(double recall, double ndcg, double evidenceRecall) {}
+    record RankingRow(String media, int span, String question, String kind, int requiredEvidenceCount,
+                      int relevantChunkCount, int firstRelevantRank, int bestRelevantRank,
+                      Map<Integer, RankingAtK> atK, List<RankedChunk> rankedChunks) {}
 
     private static class MemoryProgress implements FiletransTranscriber.ProgressStore {
         FiletransTranscriber.Progress saved;

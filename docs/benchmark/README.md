@@ -14,11 +14,17 @@ python docs/benchmark/build-timed-chunk-fixtures.py --output server/target/timed
 Set-Location server
 mvn '-Dviewai.eval.timed.dir=target/timed-chunk-benchmark' '-Dviewai.eval.timed.ffmpeg=ffmpeg' '-Dtest=TimedChunkBenchmarkTest#freezeEvidence' test
 mvn '-Dviewai.eval.timed.dir=target/timed-chunk-benchmark' '-Dtest=TimedChunkBenchmarkTest#compareFrozenEvidence' test
+mvn '-Dviewai.eval.timed.dir=target/timed-chunk-benchmark' '-Dtest=TimedChunkBenchmarkTest#compareChunkRanking' test
+mvn '-Dviewai.eval.timed.dir=target/timed-chunk-benchmark' '-Dviewai.eval.timed.stress=true' '-Dtest=TimedChunkBenchmarkTest#compareChunkRanking' test
 ```
 
 `freezeEvidence` 从 MP4 整段抽轨，实际运行 Filetrans，并在已知切换帧运行 Tesseract。`compareFrozenEvidence` 复用冻结证据，使用项目的分块、摘要、Embedding、证据排序与 Executor。每题固定检索意图、Top 3 和上下文预算。对照组把同一证据回填到旧的分钟桶和五分钟 chunk。该组衡量旧分组结构，旧 ASR 识别误差不计入本轮差异。
 
 输出 `server/target/timed-chunk-benchmark/timed-chunk-results.json`，包含逐题答案、引用、证据召回和送给模型的上下文 JSON 字符数。每题答案命中人工标注的必需事实、且引用覆盖必需证据才计通过。此对照使用单轮 Executor 和本地向量相似度，便于隔离分块差异。完整 Agent 循环、Qdrant 和全链路延迟另有项目验收。
+
+`compareChunkRanking` 使用同一批冻结证据和生产检索评分，在截断 Top 3 前取完整排序，输出 `timed-chunk-ranking.json`。每题记录所有块的分数、命中的必需证据、首个相关块排名和最高相关度块排名。报告每题及各组的 Recall@1/3/5、nDCG@1/3/5 和去重后的必需证据召回。
+
+开启 `viewai.eval.timed.stress` 后，每份样片的证据末尾追加 [10 条相似干扰句段](timed-chunk-distractors.json)，沿用同一套问题和必需证据标注，输出 `timed-chunk-ranking-stress.json`。压力组的干扰是受控文本输入。
 
 ## 一页结论
 

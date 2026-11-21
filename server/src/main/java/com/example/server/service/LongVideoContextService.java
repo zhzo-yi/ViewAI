@@ -23,8 +23,8 @@ public class LongVideoContextService {
     private final AgentCheckpointService checkpointService;
     private final VideoChunkingService chunkingService;
     private final VideoEvidenceRetrievalService retrievalService;
-    @Value("${video.chunk.timed-span-ms:30000}")
-    private long timedSpanMs = 30_000;
+    @Value("${video.chunk.timed-span-ms:120000}")
+    private long timedSpanMs = 120_000;
 
     public LongVideoContextService(AgentTelemetry telemetry,
                                    AgentCheckpointService checkpointService,
