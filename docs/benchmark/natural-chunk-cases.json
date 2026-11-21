@@ -1,0 +1,25 @@
+[
+  {
+    "id": "europe", "description": "普通话有声维基百科《欧洲》", "duration": 1422,
+    "speech": [], "frames": [], "questions": [
+      {"id":"E1","kind":"fact","question":"录音里提到欧洲这个名字可能取自哪位希腊神话人物？","requires":["id:asr-6"],"answers":[["欧罗巴"]]},
+      {"id":"E2","kind":"fact","question":"录音在地形章节中把哪座山列为欧洲最高峰，给出的海拔是多少？","requires":["id:asr-46"],"answers":[["厄尔布鲁士峰"],["5642","五千六百四十二"]]},
+      {"id":"E3","kind":"cross","question":"对照录音开头的历史部分和后面的货币部分，当时的欧盟有几个成员国，欧洲货币单位又是从哪天起用于共同体内部结算？","requires":["id:asr-38","id:asr-82"],"answers":[["25","二十五"],["1979年3月13日","一九七九年三月十三日"]]},
+      {"id":"E4","kind":"cross","question":"录音对比各大洲时，欧洲的面积排在倒数第几？到人口章节提到的 2004 年统计，欧洲的人口大约是多少？","requires":["id:asr-4","id:asr-90"],"answers":[["第二小","倒数第二"],["7.26亿","七点二六亿"]]},
+      {"id":"E5","kind":"cross","question":"古希腊本土在录音提到的哪场战争后逐渐衰落？后来欧洲大规模文化复兴称为什么？","requires":["id:asr-16","id:asr-28"],"answers":[["伯罗奔尼撒战争"],["文艺复兴"]]},
+      {"id":"E6","kind":"cross","question":"把水文和气候部分放在一起看，什么让芬兰得到万湖之国的称呼？地中海沿岸又有怎样的夏冬降水特点？","requires":["id:asr-50","id:asr-54"],"answers":[["冰河湖","冰川湖"],["夏干","夏季干燥"],["冬雨","冬季多雨"]]},
+      {"id":"E7","kind":"cross","question":"录音提到哪三个欧洲国家属安理会常任理事国？科学合作部分提到的 1975 年航天机构是什么？","requires":["id:asr-78","id:asr-104"],"answers":[["法国","法"],["英国","英"],["俄罗斯","俄"],["欧洲太空局","欧洲空间局"]]}
+    ]
+  },
+  {
+    "id": "inkscape", "description": "Inkscape 修改 SVG 并上传至维基共享资源的静音录屏", "duration": 322,
+    "speech": [], "frames": [],
+    "questions": [
+      {"id":"S1","kind":"ocr","question":"刚打开的骑师服原始 SVG，维基共享资源页面标题中的文件名是什么？","requires":["id:ocr-1"],"answers":[["Owner Yokoyama Shuji.svg"]]},
+      {"id":"S2","kind":"ocr","question":"演示从编辑器回到维基共享资源首页时，那张山谷每日图片说明把河面与中部山峰的海拔分别标成多少？","requires":["id:ocr-6"],"answers":[["3,510","3510"],["5,200","5200"]]},
+      {"id":"S3","kind":"ocr","question":"给修改后的骑师服填写上传说明时，上传向导的英文标题文本框里已经填入了什么？","requires":["id:ocr-8"],"answers":[["Owner Kato Kouzaburou"]]},
+      {"id":"S4","kind":"ocr","question":"发布按钮上方的提示说明，对说明文字和地点等附加信息应用哪种许可证？","requires":["id:ocr-9"],"answers":[["CC0","CC-0"]]},
+      {"id":"S5","kind":"cross","question":"对照演示开头下载的原始 SVG 和最后上传修改稿的表单，原始文件名和新提交的英文标题分别是什么？","requires":["id:ocr-1","id:ocr-8"],"answers":[["Owner Yokoyama Shuji.svg"],["Owner Kato Kouzaburou"]]}
+    ]
+  }
+]

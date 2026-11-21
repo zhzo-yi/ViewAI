@@ -6,6 +6,8 @@
 
 ## ViewAI 句段分块对照
 
+真实媒体的测试素材、指标和复现方法见 [Qdrant 分块验收](natural-chunk-evaluation.md)。
+
 [标注清单](timed-chunk-cases.json)记录 3 份合成视频的口播、画面切换、12 道题和必需证据。使用已安装普通话语音的 Windows 和 FFmpeg 生成 MP4。Maven 测试使用项目已有的百炼与模型环境变量，识别时需要配置中文和英文 Tesseract 语言包。
 
 ```powershell

@@ -1,0 +1,49 @@
+[ {
+  "media" : "europe",
+  "span" : 30,
+  "chunks" : 65,
+  "chunkAndEmbeddingMs" : 119044,
+  "qdrantWriteMs" : 75
+}, {
+  "media" : "europe",
+  "span" : 60,
+  "chunks" : 27,
+  "chunkAndEmbeddingMs" : 63695,
+  "qdrantWriteMs" : 19
+}, {
+  "media" : "europe",
+  "span" : 120,
+  "chunks" : 13,
+  "chunkAndEmbeddingMs" : 40591,
+  "qdrantWriteMs" : 12
+}, {
+  "media" : "europe",
+  "span" : 300,
+  "chunks" : 5,
+  "chunkAndEmbeddingMs" : 24010,
+  "qdrantWriteMs" : 11
+}, {
+  "media" : "inkscape",
+  "span" : 30,
+  "chunks" : 8,
+  "chunkAndEmbeddingMs" : 21679,
+  "qdrantWriteMs" : 13
+}, {
+  "media" : "inkscape",
+  "span" : 60,
+  "chunks" : 8,
+  "chunkAndEmbeddingMs" : 23389,
+  "qdrantWriteMs" : 14
+}, {
+  "media" : "inkscape",
+  "span" : 120,
+  "chunks" : 8,
+  "chunkAndEmbeddingMs" : 25613,
+  "qdrantWriteMs" : 9
+}, {
+  "media" : "inkscape",
+  "span" : 300,
+  "chunks" : 2,
+  "chunkAndEmbeddingMs" : 6127,
+  "qdrantWriteMs" : 7
+} ]

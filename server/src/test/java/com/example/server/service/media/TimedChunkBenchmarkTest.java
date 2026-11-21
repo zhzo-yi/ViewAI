@@ -9,11 +9,14 @@ import com.example.server.dto.VideoRetrievalIntent;
 import com.example.server.service.AgentTelemetry;
 import com.example.server.service.EvidenceVerificationService;
 import com.example.server.service.QdrantVectorStore;
+import com.example.server.service.SegmentedTranscriptionService;
 import com.example.server.service.VideoChunkingService;
+import com.example.server.service.VideoContextService;
 import com.example.server.service.VideoEvidenceRetrievalService;
 import com.example.server.utils.BailianEmbeddingUtils;
 import com.example.server.utils.DeepSeekUtils;
 import com.example.server.utils.EmbeddingClient;
+import com.example.server.utils.MinioUtils;
 import com.example.server.utils.OcrUtils;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -24,6 +27,7 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.io.IOException;
+import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -32,6 +36,8 @@ import java.util.concurrent.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 @EnabledIfSystemProperty(named = "viewai.eval.timed.dir", matches = ".+")
@@ -87,15 +93,60 @@ class TimedChunkBenchmarkTest {
 
     @Test
     void compareFrozenEvidence() throws Exception {
-        compareChunks(false);
+        compareChunks(false, false);
     }
 
     @Test
     void compareChunkRanking() throws Exception {
-        compareChunks(true);
+        compareChunks(true, false);
     }
 
-    private void compareChunks(boolean rankingOnly) throws Exception {
+    @Test
+    void compareNaturalQdrant() throws Exception {
+        compareChunks(true, true);
+    }
+
+    @Test
+    void freezeNaturalOcrEvidence() throws Exception {
+        var extractor = new FiletransAudioExtractor(System.getProperty("viewai.eval.timed.ffmpeg"), Duration.ofMinutes(3));
+        freezeNaturalOcr(extractor);
+    }
+
+    private void freezeNaturalOcr(FiletransAudioExtractor extractor) throws Exception {
+        Path silent = output.resolve("inkscape-silent.webm");
+        var mute = new ProcessBuilder(System.getProperty("viewai.eval.timed.ffmpeg"), "-v", "error", "-y", "-i",
+                output.resolve("inkscape.webm").toString(), "-an", "-c:v", "copy", silent.toString());
+        assertEquals(0, mute.inheritIO().start().waitFor());
+        assertTrue(extractor.extract(silent, output.resolve("inkscape-audio-probe.wav")).isEmpty());
+        var executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(2);
+        executor.setMaxPoolSize(2);
+        executor.initialize();
+        try {
+            var objects = mock(MinioUtils.class);
+            when(objects.readableSource(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
+            when(objects.uploadLocalFile(any(File.class), anyString(), anyString())).thenAnswer(invocation -> {
+                File file = invocation.getArgument(0);
+                Path copy = output.resolve("inkscape-" + file.getName());
+                Files.copy(file.toPath(), copy, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                return copy.getFileName().toString();
+            });
+            var asr = mock(TimedMediaAsr.class);
+            when(asr.transcribe(anyString(), any(Path.class), eq(2L), eq("natural-ocr")))
+                    .thenReturn(new TimedMediaAsr.Output(List.of(), null));
+            var contextService = new VideoContextService(mock(SegmentedTranscriptionService.class),
+                    new OcrUtils(env("OCR_COMMAND", "tesseract")), objects, executor, executor, mock(AgentTelemetry.class), asr);
+            var context = contextService.build(silent.toString(), "", null, 2L, "natural-ocr");
+            assertNull(context.asrWarning());
+            assertFalse(context.segments().isEmpty());
+            mapper.writerWithDefaultPrettyPrinter().writeValue(output.resolve("inkscape-evidence.json").toFile(), context.segments());
+            System.out.printf("Frozen Inkscape: %d OCR frames%n", context.segments().size());
+        } finally {
+            executor.shutdown();
+        }
+    }
+
+    private void compareChunks(boolean rankingOnly, boolean natural) throws Exception {
         boolean stress = rankingOnly && Boolean.getBoolean("viewai.eval.timed.stress");
         Map<String, List<String>> distractors = stress ? mapper.readValue(
                 Path.of("../docs/benchmark/timed-chunk-distractors.json").toFile(), new TypeReference<>() {}) : Map.of();
@@ -114,9 +165,12 @@ class TimedChunkBenchmarkTest {
                     env("ALIYUN_EMBEDDING_MODEL", "text-embedding-v4"));
             var embeddingCache = new ConcurrentHashMap<String, List<Double>>();
             EmbeddingClient embedding = text -> embeddingCache.computeIfAbsent(text, embeddingApi::embed);
-            var chunker = new VideoChunkingService(model, embedding, telemetry);
-            var retrieval = new VideoEvidenceRetrievalService(model, embedding, mock(QdrantVectorStore.class), telemetry);
-            var videos = cases();
+            var chunker = new VideoChunkingService(model, natural ? embeddingApi : embedding, telemetry);
+            var qdrant = natural ? new QdrantVectorStore(true, env("QDRANT_URL", "http://127.0.0.1:6333"),
+                    System.getenv().getOrDefault("QDRANT_API_KEY", ""), "viewai_natural_" + System.currentTimeMillis()) : null;
+            var retrieval = new VideoEvidenceRetrievalService(model, embedding,
+                    qdrant == null ? mock(QdrantVectorStore.class) : qdrant, telemetry);
+            var videos = cases(natural);
             await(workers, videos.stream().flatMap(video -> video.questions().stream()).<Callable<Void>>map(question -> () -> {
                 planCache.put(question.question(), model.planRetrieval(question.question()));
                 return null;
@@ -126,12 +180,14 @@ class TimedChunkBenchmarkTest {
             var prepared = await(workers, videos.stream().flatMap(video -> ARMS.stream().map(span -> Map.entry(video, span)))
                     .<Callable<Arm>>map(pair -> () -> prepare(chunker, pair.getKey(), pair.getValue(),
                             distractors.getOrDefault(pair.getKey().id(), List.of()))).toList());
+            if (qdrant != null) indexQdrant(qdrant, prepared);
             if (rankingOnly) {
                 var rankings = await(workers, prepared.stream()
                         .flatMap(arm -> arm.video.questions().stream().map(question -> Map.entry(arm, question)))
                         .<Callable<RankingRow>>map(trial -> () -> rank(retrieval, planCache, embedding,
-                                trial.getKey(), trial.getValue())).toList());
-                String filename = stress ? "timed-chunk-ranking-stress.json" : "timed-chunk-ranking.json";
+                                trial.getKey(), trial.getValue(), qdrant)).toList());
+                String filename = natural ? "natural-qdrant-ranking.json"
+                        : stress ? "timed-chunk-ranking-stress.json" : "timed-chunk-ranking.json";
                 mapper.writerWithDefaultPrettyPrinter().writeValue(output.resolve(filename).toFile(), rankings);
                 return;
             }
@@ -150,16 +206,37 @@ class TimedChunkBenchmarkTest {
         }
     }
 
+    private void indexQdrant(QdrantVectorStore qdrant, List<Arm> arms) throws IOException {
+        qdrant.upsert(0L, "benchmark-warmup", List.of(arms.getFirst().chunks().getFirst()));
+        var timings = new ArrayList<IndexTiming>();
+        for (var arm : arms) {
+            long start = System.nanoTime();
+            qdrant.upsert(naturalMediaId(arm), naturalVersion(arm), arm.chunks());
+            long indexMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
+            timings.add(new IndexTiming(arm.video().id(), arm.span(), arm.chunks().size(), arm.buildMs(), indexMs));
+        }
+        mapper.writerWithDefaultPrettyPrinter().writeValue(output.resolve("natural-qdrant-index.json").toFile(), timings);
+    }
+
+    private Long naturalMediaId(Arm arm) { return arm.video().id().equals("europe") ? 1L : 2L; }
+    private String naturalVersion(Arm arm) { return arm.span() == 300 ? null : "span-" + arm.span(); }
+
     private RankingRow rank(VideoEvidenceRetrievalService retrieval, Map<String, VideoRetrievalIntent> intents,
-                            EmbeddingClient embedding, Arm arm, Question question) {
+                            EmbeddingClient embedding, Arm arm, Question question, QdrantVectorStore qdrant) {
         var intent = intents.get(question.question());
         var vector = embedding.embed(intent.semanticQuery());
         assertFalse(vector.isEmpty(), "Empty query vector for " + question.id());
         var gold = question.requires().stream().map(mark -> goldSegment(arm.originals, mark)).toList();
         // Read the in-memory scoring function before the production Top 3 limit. Stream sorting is
         // stable, as in retrieve(), so tied scores preserve the original chronological chunk order.
+        Map<String, Double> vectorScores = new HashMap<>();
+        if (qdrant != null) {
+            var nearest = qdrant.search(naturalMediaId(arm), naturalVersion(arm), vector, 6);
+            assertEquals(Math.min(6, arm.chunks().size()), nearest.size(), "Unexpected Qdrant matches");
+            nearest.forEach(hit -> vectorScores.put(hit.startMs() + ":" + hit.endMs(), hit.score()));
+        }
         var hits = arm.chunks.stream().map(chunk -> {
-                    Double score = ReflectionTestUtils.invokeMethod(retrieval, "score", intent, vector, Map.of(), chunk);
+                    Double score = ReflectionTestUtils.invokeMethod(retrieval, "score", intent, vector, vectorScores, chunk);
                     var evidenceIds = gold.stream().filter(evidence -> chunk.rawSegments().stream()
                                     .anyMatch(segment -> covers(segment, evidence)))
                             .map(VideoSegment::evidenceId).toList();
@@ -180,8 +257,20 @@ class TimedChunkBenchmarkTest {
         int firstRelevant = 1;
         while (grades.get(firstRelevant - 1) == 0) firstRelevant++;
         int best = grades.indexOf(ideal.getFirst()) + 1;
+        Integer topContextChars = null;
+        if (qdrant != null) {
+            int used = 0;
+            boolean selected = false;
+            for (var segment : retrieval.retrieve(naturalMediaId(arm), naturalVersion(arm), question.question(), arm.chunks)) {
+                int size = segment.transcript().length() + segment.ocrTexts().stream().mapToInt(String::length).sum();
+                if (selected && used + size > CONTEXT_CHAR_LIMIT) continue;
+                used += size;
+                selected = true;
+            }
+            topContextChars = used;
+        }
         return new RankingRow(arm.video.id(), arm.span, question.id(), question.kind(), gold.size(), relevantCount,
-                firstRelevant, best, atK, hits);
+                firstRelevant, best, atK, hits, topContextChars);
     }
 
     private double dcg(List<Integer> grades, int k) {
@@ -198,7 +287,9 @@ class TimedChunkBenchmarkTest {
             long start = video.duration() * 1000L + 12_000 + i * 24_000L;
             originals.add(new VideoSegment(start, start + 8_000, distractors.get(i), List.of(), List.of(), "distractor-" + i));
         }
+        long start = System.nanoTime();
         var chunks = span == 300 ? chunker.build(legacyBuckets(originals)) : chunker.buildTimed(originals, span * 1000L);
+        long buildMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
         assertTrue(chunks.stream().noneMatch(chunk -> chunk.embedding().isEmpty()), video.id() + " missing vectors");
         if (span != 300) {
             for (var evidence : originals) {
@@ -207,7 +298,7 @@ class TimedChunkBenchmarkTest {
             }
         }
         System.out.printf("Prepared %s %ds: %d chunks%n", video.id(), span, chunks.size());
-        return new Arm(video, span, originals, chunks);
+        return new Arm(video, span, originals, chunks, buildMs);
     }
 
     private Row evaluate(DeepSeekUtils model, VideoEvidenceRetrievalService retrieval, Arm arm, Question q) {
@@ -268,6 +359,10 @@ class TimedChunkBenchmarkTest {
 
     private VideoSegment goldSegment(List<VideoSegment> source, String anchor) {
         String[] parts = anchor.split(":");
+        if (parts[0].equals("id")) {
+            return source.stream().filter(segment -> parts[1].equals(segment.evidenceId())).findFirst()
+                    .orElseThrow(() -> new IllegalStateException("Required evidence missing: " + anchor));
+        }
         long second = Long.parseLong(parts[1]);
         return source.stream().filter(segment -> parts[0].equals("frame") ? ("ocr-" + second).equals(segment.evidenceId())
                         : !segment.transcript().isBlank() && Math.abs(segment.startMs() - second * 1000) <= 1600)
@@ -276,7 +371,12 @@ class TimedChunkBenchmarkTest {
     }
 
     private List<MediaCase> cases() throws IOException {
-        return mapper.readValue(Path.of("../docs/benchmark/timed-chunk-cases.json").toFile(), new TypeReference<>() {});
+        return cases(false);
+    }
+
+    private List<MediaCase> cases(boolean natural) throws IOException {
+        String manifest = natural ? "natural-chunk-cases.json" : "timed-chunk-cases.json";
+        return mapper.readValue(Path.of("../docs/benchmark", manifest).toFile(), new TypeReference<>() {});
     }
 
     private Path evidencePath(MediaCase video) { return output.resolve(video.id() + "-evidence.json"); }
@@ -293,14 +393,15 @@ class TimedChunkBenchmarkTest {
 
     record MediaCase(String id, String description, int duration, List<JsonNode> speech, List<JsonNode> frames, List<Question> questions) {}
     record Question(String id, String kind, String question, List<String> requires, List<List<String>> answers) {}
-    record Arm(MediaCase video, int span, List<VideoSegment> originals, List<VideoChunk> chunks) {}
+    record Arm(MediaCase video, int span, List<VideoSegment> originals, List<VideoChunk> chunks, long buildMs) {}
+    record IndexTiming(String media, int span, int chunks, long chunkAndEmbeddingMs, long qdrantWriteMs) {}
     record Row(String media, int span, String question, String kind, boolean recalled, boolean correct, boolean cited,
                boolean passed, int contextChars, AnalysisResult answer, String error) {}
     record RankedChunk(long startMs, long endMs, double score, List<String> evidenceIds) {}
     record RankingAtK(double recall, double ndcg, double evidenceRecall) {}
     record RankingRow(String media, int span, String question, String kind, int requiredEvidenceCount,
                       int relevantChunkCount, int firstRelevantRank, int bestRelevantRank,
-                      Map<Integer, RankingAtK> atK, List<RankedChunk> rankedChunks) {}
+                      Map<Integer, RankingAtK> atK, List<RankedChunk> rankedChunks, Integer topContextChars) {}
 
     private static class MemoryProgress implements FiletransTranscriber.ProgressStore {
         FiletransTranscriber.Progress saved;

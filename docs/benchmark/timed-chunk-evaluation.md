@@ -45,4 +45,4 @@
 - 对整段音轨真实调用 Filetrans，获得 22 个句段。在已知的画面切换时间用 Tesseract 读取 14 张帧，并核对文字与标注一致。对照使用同一份冻结证据。旧组先把证据投影到分钟桶，再调用现有五分钟分块。旧组引用需要命中对应分钟桶并摘录必需证据，保留旧方案的时间精度。 [告警证据](results/timed-chunks/incident-evidence.json) · [入库证据](results/timed-chunks/inventory-evidence.json) · [质检证据](results/timed-chunks/quality-evidence.json)
 - 四组使用 `deepseek-flash`、`text-embedding-v4`、每题固定的检索意图、Top 3 和相同的上下文预算。用项目的相似度和排序代码、以及单轮 Executor，按预标注的事实与引用规则评分。48 个组合均产生可评分结果。 [逐题答案和引用](results/timed-chunks/timed-chunk-results.json) · [复现步骤](README.md#viewai-句段分块对照)
 
-这批素材用于第一版默认值决策。自然口播、复杂录屏和更长视频的检索质量仍需实测。
+这批素材用于第一版默认值决策。后续补做 23 分 42 秒普通话录音和真实静音录屏的实际 Qdrant 对照。 [真实媒体的 Qdrant 分块验收](natural-chunk-evaluation.md)
