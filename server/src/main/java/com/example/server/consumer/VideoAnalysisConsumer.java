@@ -26,6 +26,7 @@ import org.springframework.stereotype.Component;
 
 import java.time.Duration;
 import java.util.NoSuchElementException;
+import java.util.concurrent.TimeUnit;
 
 @Component
 @RocketMQMessageListener(
@@ -45,6 +46,8 @@ public class VideoAnalysisConsumer implements RocketMQListener<AnalysisTaskMsg> 
     private static final Logger log = LoggerFactory.getLogger(VideoAnalysisConsumer.class);
     /** 应用级投递上限，需与注解上的 maxReconsumeTimes 保持一致。 */
     private static final int MAX_DELIVERY_ATTEMPTS = 3;
+    // The default Redisson watchdog may leave the previous worker's lock alive for 30 seconds.
+    private static final long RECOVERY_LOCK_WAIT_SECONDS = 35;
     private static final Duration ACTIVE_TTL = Duration.ofHours(6);
     /** cause 链遍历深度上限，防御异常自引用导致的死循环。 */
     private static final int MAX_CAUSE_DEPTH = 16;
@@ -91,6 +94,7 @@ public class VideoAnalysisConsumer implements RocketMQListener<AnalysisTaskMsg> 
         // 任务身份带上模式:与投递方(AnalysisDispatchService)和 checkpoint 保持同一套键,
         // 否则同一目标不同模式会互相串键。
         AnalysisMode mode = AnalysisMode.fromNullable(msg.getMode());
+        boolean timedAnalysis = msg.getAnalysisId() != null && !msg.isRevision();
         String contentHash = AnalysisTaskKeys.normalizeContentHash(mediaId, msg.getContentHash());
         String goalDigest = AnalysisTaskKeys.goalDigest(msg.getUserGoal(), mode);
         String taskScope = AnalysisTaskKeys.mediaScope(mediaId);
@@ -108,8 +112,15 @@ public class VideoAnalysisConsumer implements RocketMQListener<AnalysisTaskMsg> 
         try {
             acquired = lock.tryLock();
             if (!acquired) {
-                log.info("video_analysis_skipped mediaId={} acquired={}", mediaId, acquired);
-                return;
+                if (!timedAnalysis) {
+                    log.info("video_analysis_skipped mediaId={} acquired={}", mediaId, acquired);
+                    return;
+                }
+                log.info("video_analysis_waiting_for_lock mediaId={}", mediaId);
+                acquired = lock.tryLock(RECOVERY_LOCK_WAIT_SECONDS, TimeUnit.SECONDS);
+                if (!acquired) {
+                    throw new IllegalStateException("等待时序分析锁超时，交由 RocketMQ 重试");
+                }
             }
             if (contentLock != null) {
                 // A distinct media record needs its own result and terminal event. Wait for
@@ -159,7 +170,7 @@ public class VideoAnalysisConsumer implements RocketMQListener<AnalysisTaskMsg> 
             }
             saveStage(mediaId, msg.getUserGoal(), mode, TaskStage.CONSUMING);
             try (var ignored = ModelCompletionPolicy.open(!msg.isRevision())) {
-                if (msg.getAnalysisId() != null && !msg.isRevision()) {
+                if (timedAnalysis) {
                     TaskStatus timed = aiService.runTimedAnalysis(mediaId, msg.getUserGoal(), mode,
                             msg.getAnalysisId(), msg.isReanalyze());
                     if (timed != null) {

@@ -14,6 +14,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
@@ -112,6 +113,53 @@ class VideoAnalysisConsumerTest {
         } finally {
             Thread.interrupted();
         }
+    }
+
+    @Test
+    void timedRedeliveryWaitsForTheOldLockAndRunsTheSameAnalysis() throws Exception {
+        when(lock.tryLock()).thenReturn(false);
+        when(lock.tryLock(eq(35L), eq(TimeUnit.SECONDS))).thenReturn(true);
+        when(media.exists(7L)).thenReturn(true);
+        when(ai.runTimedAnalysis(7L, "goal", AnalysisMode.GENERAL, "existing-analysis", false))
+                .thenReturn(TaskStatus.of(TaskStatus.State.COMPLETED, "done"));
+
+        consumer.onMessage(timedMessage());
+
+        var ordered = inOrder(lock, ai);
+        ordered.verify(lock).tryLock();
+        ordered.verify(lock).tryLock(35L, TimeUnit.SECONDS);
+        ordered.verify(ai).runTimedAnalysis(7L, "goal", AnalysisMode.GENERAL, "existing-analysis", false);
+        verify(ai, never()).asyncAnalyze(anyLong(), anyString(), any());
+        verify(lock).unlock();
+    }
+
+    @Test
+    void timedRedeliveryRequestsBrokerRetryIfTheLockDoesNotClear() throws Exception {
+        when(lock.tryLock()).thenReturn(false);
+
+        assertThrows(IllegalStateException.class, () -> consumer.onMessage(timedMessage()));
+
+        verify(lock).tryLock(35L, TimeUnit.SECONDS);
+        verify(values, never()).increment(anyString());
+        verify(redis, never()).delete(anyCollection());
+        verify(lock, never()).unlock();
+        verifyNoInteractions(ai, events, mq);
+    }
+
+    @Test
+    void legacyAnalysisStillAcknowledgesAnAlreadyLockedDelivery() throws Exception {
+        when(lock.tryLock()).thenReturn(false);
+
+        consumer.onMessage(new AnalysisTaskMsg(7L, AnalysisTaskMsg.START_ANALYSIS, "hash", "goal"));
+
+        verify(lock, never()).tryLock(anyLong(), any(TimeUnit.class));
+        verifyNoInteractions(ai, events, mq);
+    }
+
+    private AnalysisTaskMsg timedMessage() {
+        var message = new AnalysisTaskMsg(7L, AnalysisTaskMsg.START_ANALYSIS, "hash", "goal");
+        message.setAnalysisId("existing-analysis");
+        return message;
     }
 
     @Test
