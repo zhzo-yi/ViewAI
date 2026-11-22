@@ -29,7 +29,7 @@
 | 吉恩录制的中文维基百科《欧洲》朗读 | 23 分 41.526 秒 | 保留完整录音，用 Filetrans 提取句段。文件许可包含 CC BY-SA 3.0。 [来源与授权](https://commons.wikimedia.org/wiki/File:Zh-%E6%AC%A7%E6%B4%B2.ogg) |
 | Ocdp 的 Inkscape 录屏 | 5 分 21.240 秒 | 复制原视频轨并移除音轨，走现有抽帧、差异哈希和 Tesseract 路径。文件标注 CC0。 [来源与授权](https://commons.wikimedia.org/wiki/File:How_to_use_Inkscape.webm) |
 
-《欧洲》的原始 Ogg 在抽轨时触发了当前实现的时间不连续保护。逐帧探测发现 5,182 处超过 1 ms 的相邻时间差，最大为 `10.1875 ms`。从零点累计的 PCM 时长和末帧 PTS 结束位置同为 `1421.5265 s`，抽查第 5、10、15、20 分钟的帧均无累计偏移。本轮评测将它解码为连续的单声道 PCM WAV，再无损压缩成 FLAC，通过临时存储提交 Filetrans。这个准备步骤限定在评测中，原 Ogg 直接使用应用抽轨的情况仍会失败。
+首次评测时，《欧洲》的原始 Ogg 触发了抽轨器的时间不连续保护。逐帧探测发现 5,182 处超过 1 ms 的相邻时间差，最大为 `10.1875 ms`。从零点累计的 PCM 时长和末帧 PTS 结束位置同为 `1421.5265 s`，抽查第 5、10、15、20 分钟的帧均无累计偏移。评测将它解码为连续的单声道 PCM WAV，再无损压缩成 FLAC，通过临时存储提交 Filetrans。后来在生产抽轨器中修复了这次误判，复测记录见下文。
 
 已下载的原件 SHA-256 如下。
 
@@ -60,3 +60,25 @@ mvn "-Dviewai.eval.timed.dir=$out" '-Dtest=TimedChunkBenchmarkTest#compareNatura
 连续时间轴输出的 PCM 和评测使用的 FLAC 解码后逐字节一致，音频数据 SHA-256 为 `35f4ae6fba64989d50383ef58a4d872401d281d6b26517983fca7dfd47891e2c`。
 
 保留 `europe-evidence.json` 和 `inkscape-evidence.json` 可直接重跑最后一条命令。Filetrans 更新可能改变句段边界或序号，重新冻结前后的标注 ID 应再次核对。产物 `natural-qdrant-ranking.json` 与 `natural-qdrant-index.json` 分别记录逐题排序和逐素材的索引时间。仓库保存排序和标注，原始录音及完整转写留在本地测试目录。
+
+## Ogg 抽轨回归
+
+2026-11-22 用原始《欧洲》验证共享抽轨器。抽轨器用首帧 PTS 和累计采样数推导每个解码帧的预期 PTS，允许 20 ms 的偏差。导出时长仍以采样数计算，媒体起始偏移仍来自首帧 PTS。
+
+| 场景 | 实际结果 |
+| --- | --- |
+| 完整原始 Ogg | 生产抽轨器直接导出 `1421527 ms` 的 WAV，媒体起点是 `0 ms`。PCM 有 `22744424` 个样本，SHA-256 与上面的评测基线相同。Chrome 在基线句段的 `0.280 s`、`711.860 s`、`1397.640 s` 成功 seek。 |
+| 同源短 Ogg | 复制前 59 秒音频包，抽轨日志仍有 `10.1875 ms` 抖动。生产提取器导出的 WAV 经生产网关上传并完成 Filetrans，开头、中间和近结尾各一处句段的识别词及起止时间通过对照，实际使用的起止时间容差为 `500 ms`。 |
+| 延迟 AAC | 生产提取器保留 `1936 ms` 的媒体起点。真实 Filetrans 的三处句段相对正常版均保留约 `2000 ms` 的内容延迟。Chrome 还能按此前延迟样片的三个语音引用时间 seek。 |
+| 时间异常 | 日志回归覆盖前跳、后跳和逐帧积累的漂移。另用 FFmpeg 生成两份 PCM/Matroska 夹具，分别制造 200 ms 前跳和 1.5% 的时间轴漂移。生产抽轨器均报时间不连续。 |
+| 完整 WAV 上传 | 抽轨成功后，约 45.5 MB 的 WAV 未能上传到百炼临时存储，Filetrans 提交次数为 `0`。完整生产链路仍待验证，上传失败原因待定位。 |
+
+Chrome 测试直接在媒体元素上验证 seek。句段对照使用前一轮冻结的 Filetrans 数据，另由前端测试核对引用链接写入的跳转位置。人工听标及本轮 ViewAI 页面上传和引用点击回归待补。
+
+在 `server` 下复现短 Ogg 的真实 Filetrans 测试。环境中需设置 `VIEWAI_FILETRANS_TEST_KEY`。
+
+```powershell
+$out = Join-Path (Get-Location) 'target/natural-chunk-benchmark'
+ffmpeg -v error -y -i "$out/europe.ogg" -t 59 -map 0:a:0 -c:a copy "$out/europe-excerpt.ogg"
+mvn '-Dviewai.test.ffmpeg=ffmpeg' "-Dviewai.test.europeExcerpt=$out/europe-excerpt.ogg" '-Dtest=BailianFiletransIntegrationTest#mapsRealSentenceTimestampsAcrossOggExcerptWithJitter' test
+```

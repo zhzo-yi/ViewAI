@@ -11,6 +11,8 @@ import java.util.regex.Pattern;
 
 public final class FiletransAudioExtractor {
     private static final int SAMPLE_RATE = 16_000;
+    // Allow packet timestamp jitter against the continuous PCM sample timeline.
+    private static final int TIMELINE_TOLERANCE_SAMPLES = SAMPLE_RATE * 20 / 1_000;
     private static final Pattern AUDIO_FRAME = Pattern.compile("^.*ashowinfo.*?\\bpts:(-?\\d+)\\b.*?\\bnb_samples:(\\d+)\\b.*$");
 
     public record Audio(Path path, long mediaOffsetMs, long durationMs) {}
@@ -61,7 +63,6 @@ public final class FiletransAudioExtractor {
 
     static Audio readTimeline(Path output, BufferedReader lines) throws IOException {
         Long origin = null;
-        long expectedNext = 0;
         long samples = 0;
         for (String line; (line = lines.readLine()) != null;) {
             var frame = AUDIO_FRAME.matcher(line);
@@ -72,10 +73,9 @@ public final class FiletransAudioExtractor {
             long size = Long.parseLong(frame.group(2));
             if (origin == null) {
                 origin = pts;
-            } else if (Math.abs(pts - expectedNext) > SAMPLE_RATE / 1_000) {
+            } else if (Math.abs(pts - (origin + samples)) > TIMELINE_TOLERANCE_SAMPLES) {
                 throw new IOException("The audio stream has a timestamp discontinuity");
             }
-            expectedNext = pts + size;
             samples += size;
         }
         if (origin == null || samples == 0) {

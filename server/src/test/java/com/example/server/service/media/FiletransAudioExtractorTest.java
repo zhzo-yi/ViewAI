@@ -28,11 +28,36 @@ class FiletransAudioExtractorTest {
     }
 
     @Test
-    void reportsDiscontinuitiesRatherThanReturningAFalseOffset() {
-        assertThrows(IOException.class, () -> FiletransAudioExtractor.readTimeline(folder.resolve("audio.wav"), log("""
+    void acceptsBoundedJitterWithoutChangingOffsetOrSampleDuration() throws IOException {
+        var audio = FiletransAudioExtractor.readTimeline(folder.resolve("audio.wav"), log("""
+                [Parsed_ashowinfo] n:0 pts:30976 nb_samples:1024
+                [Parsed_ashowinfo] n:1 pts:32163 nb_samples:1024
+                [Parsed_ashowinfo] n:2 pts:32861 nb_samples:1024
+                [Parsed_ashowinfo] n:3 pts:34048 nb_samples:1024
+                """));
+        assertEquals(1_936, audio.mediaOffsetMs());
+        assertEquals(256, audio.durationMs());
+    }
+
+    @Test
+    void rejectsDriftEvenWhenAdjacentFramesDifferByAtMostOneMillisecond() {
+        StringBuilder frames = new StringBuilder();
+        for (int i = 0; i <= 21; i++) {
+            frames.append("[Parsed_ashowinfo] n:%d pts:%d nb_samples:1024%n".formatted(i, i * (1024 + 16)));
+        }
+        assertDiscontinuity(frames.toString());
+    }
+
+    @Test
+    void detectsForwardAndBackwardTimestampJumps() {
+        assertDiscontinuity("""
                 [Parsed_ashowinfo] n:0 pts:0 pts_time:0 rate:16000 nb_samples:1024
                 [Parsed_ashowinfo] n:1 pts:4096 pts_time:0.256 rate:16000 nb_samples:1024
-                """)));
+                """);
+        assertDiscontinuity("""
+                [Parsed_ashowinfo] n:0 pts:30976 nb_samples:1024
+                [Parsed_ashowinfo] n:1 pts:28928 nb_samples:1024
+                """);
     }
 
     @Test
@@ -52,6 +77,12 @@ class FiletransAudioExtractorTest {
         var audio = extractor.extract(delayed, folder.resolve("delayed.wav")).orElseThrow();
         assertEquals(1_936, audio.mediaOffsetMs());
         assertTrue(audio.durationMs() >= 1_000 && audio.durationMs() < 1_200);
+    }
+
+    private void assertDiscontinuity(String frames) {
+        var failure = assertThrows(IOException.class,
+                () -> FiletransAudioExtractor.readTimeline(folder.resolve("audio.wav"), log(frames)));
+        assertEquals("The audio stream has a timestamp discontinuity", failure.getMessage());
     }
 
     private BufferedReader log(String text) {

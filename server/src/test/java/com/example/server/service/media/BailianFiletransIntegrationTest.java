@@ -8,24 +8,23 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @EnabledIfEnvironmentVariable(named = "VIEWAI_FILETRANS_TEST_KEY", matches = ".+")
 @EnabledIfSystemProperty(named = "viewai.test.ffmpeg", matches = ".+")
-@EnabledIfSystemProperty(named = "viewai.test.mediaFixtures", matches = ".+")
 class BailianFiletransIntegrationTest {
     @TempDir Path folder;
 
     @Test
+    @EnabledIfSystemProperty(named = "viewai.test.mediaFixtures", matches = ".+")
     void mapsRealSentenceTimestampsForAlignedAndDelayedVideo() throws Exception {
         String executable = System.getProperty("viewai.test.ffmpeg");
         Path fixtures = Path.of(System.getProperty("viewai.test.mediaFixtures"));
         var extractor = new FiletransAudioExtractor(executable, Duration.ofMinutes(1));
-        var gateway = new BailianFiletransGateway("https://dashscope.aliyuncs.com/api/v1",
-                System.getenv("VIEWAI_FILETRANS_TEST_KEY"), new ObjectMapper());
-        var asr = new FiletransTranscriber(gateway, Duration.ofMinutes(5));
+        var asr = liveTranscriber();
         var alignedAudio = extractor.extract(fixtures.resolve("aligned.mp4"), folder.resolve("aligned.wav")).orElseThrow();
         var delayedAudio = extractor.extract(fixtures.resolve("delayed.mp4"), folder.resolve("delayed.wav")).orElseThrow();
         assertEquals(0, alignedAudio.mediaOffsetMs());
@@ -43,8 +42,37 @@ class BailianFiletransIntegrationTest {
         }
     }
 
-    private java.util.List<TimedEvidenceChunker.Sentence> transcribe(FiletransTranscriber asr,
-                                                                  FiletransAudioExtractor.Audio audio) throws InterruptedException {
+    @Test
+    @EnabledIfSystemProperty(named = "viewai.test.europeExcerpt", matches = ".+")
+    void mapsRealSentenceTimestampsAcrossOggExcerptWithJitter() throws Exception {
+        var extractor = new FiletransAudioExtractor(System.getProperty("viewai.test.ffmpeg"), Duration.ofMinutes(2));
+        Path excerpt = Path.of(System.getProperty("viewai.test.europeExcerpt"));
+        var audio = extractor.extract(excerpt, folder.resolve("europe.wav")).orElseThrow();
+        assertEquals(0, audio.mediaOffsetMs());
+        assertEquals(59_003, audio.durationMs());
+
+        var sentences = transcribe(liveTranscriber(), audio);
+        assertAnchor(sentences, "自由的百科全书", 280, 15_140);
+        assertAnchor(sentences, "博斯普鲁斯海峡", 32_540, 52_560);
+        assertAnchor(sentences, "形成一个超大陆", 52_560, 57_320);
+    }
+
+    private void assertAnchor(List<TimedEvidenceChunker.Sentence> sentences, String phrase, long startMs, long endMs) {
+        assertTrue(sentences.stream().anyMatch(sentence -> sentence.text().contains(phrase)
+                        && Math.abs(sentence.startMs() - startMs) <= 500
+                        && Math.abs(sentence.endMs() - endMs) <= 500),
+                () -> "Expected the baseline sentence near " + startMs + "–" + endMs + " ms, actual intervals: "
+                        + sentences.stream().map(sentence -> sentence.startMs() + "–" + sentence.endMs()).toList());
+    }
+
+    private FiletransTranscriber liveTranscriber() {
+        var gateway = new BailianFiletransGateway("https://dashscope.aliyuncs.com/api/v1",
+                System.getenv("VIEWAI_FILETRANS_TEST_KEY"), new ObjectMapper());
+        return new FiletransTranscriber(gateway, Duration.ofMinutes(5));
+    }
+
+    private List<TimedEvidenceChunker.Sentence> transcribe(FiletransTranscriber asr,
+                                                         FiletransAudioExtractor.Audio audio) throws InterruptedException {
         var progress = new Progress();
         var result = asr.transcribe(audio, progress);
         assertEquals(FiletransTranscriber.Status.SUCCEEDED, result.status(),
