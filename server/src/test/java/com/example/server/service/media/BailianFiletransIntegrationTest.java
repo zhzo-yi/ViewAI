@@ -57,6 +57,22 @@ class BailianFiletransIntegrationTest {
         assertAnchor(sentences, "形成一个超大陆", 52_560, 57_320);
     }
 
+    @Test
+    @EnabledIfSystemProperty(named = "viewai.test.europeOgg", matches = ".+")
+    void transcribesTheEntireOriginalOggThroughTheDefaultUploadBudget() throws Exception {
+        var extractor = new FiletransAudioExtractor(System.getProperty("viewai.test.ffmpeg"), Duration.ofMinutes(2));
+        Path original = Path.of(System.getProperty("viewai.test.europeOgg"));
+        var audio = extractor.extract(original, folder.resolve("europe.wav")).orElseThrow();
+        assertEquals(0, audio.mediaOffsetMs());
+        assertEquals(1_421_527, audio.durationMs());
+
+        var sentences = transcribe(liveTranscriber(), audio);
+        assertAnchor(sentences, "自由的百科全书", 280, 15_140);
+        assertAnchor(sentences, "西欧的气候四季分明", 711_860, 721_120);
+        assertAnchor(sentences, "自由文档许可证", 1_397_640, 1_421_180);
+        System.out.printf("Full Ogg produced %d mapped Filetrans sentences%n", sentences.size());
+    }
+
     private void assertAnchor(List<TimedEvidenceChunker.Sentence> sentences, String phrase, long startMs, long endMs) {
         assertTrue(sentences.stream().anyMatch(sentence -> sentence.text().contains(phrase)
                         && Math.abs(sentence.startMs() - startMs) <= 500

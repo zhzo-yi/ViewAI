@@ -10,7 +10,9 @@ import java.util.List;
 
 public final class FiletransTranscriber {
     private static final int MAX_SUBMISSIONS = 3;
+    private static final int MAX_UPLOAD_ATTEMPTS = 3;
     private static final Duration POLL_INTERVAL = Duration.ofSeconds(5);
+    private static final Duration DEFAULT_UPLOAD_BUDGET = Duration.ofSeconds(120);
 
     public enum Status { SUCCEEDED, FAILED, TIMED_OUT, SUBMISSION_UNKNOWN }
     public enum TaskStatus { PENDING, RUNNING, SUCCEEDED, FAILED, UNKNOWN }
@@ -18,11 +20,21 @@ public final class FiletransTranscriber {
 
     public record Result(Status status, List<TimedEvidenceChunker.Sentence> sentences) {}
     public record Progress(int submissions, Instant deadline, String taskId, Instant referenceExpiry,
-                           boolean submissionInFlight, Instant retryAt, Status terminal) {
+                           boolean submissionInFlight, Instant retryAt, Status terminal, UploadProgress upload) {
+        public Progress(int submissions, Instant deadline, String taskId, Instant referenceExpiry,
+                        boolean submissionInFlight, Instant retryAt, Status terminal) {
+            this(submissions, deadline, taskId, referenceExpiry, submissionInFlight, retryAt, terminal, null);
+        }
+
         static Progress initial() {
             return new Progress(0, null, null, null, false, null, null);
         }
+
+        private Progress withUpload(UploadProgress upload) {
+            return new Progress(submissions, deadline, taskId, referenceExpiry, submissionInFlight, retryAt, terminal, upload);
+        }
     }
+    public record UploadProgress(Instant deadline, int attempts, Instant retryAt) {}
     public record TemporaryAudio(String url, Instant expiresAt) {}
     public record Task(TaskStatus status, String resultUrl, FailureKind failure) {}
     public record RawSentence(long startMs, long endMs, String text) {}
@@ -61,19 +73,32 @@ public final class FiletransTranscriber {
 
     private final Gateway gateway;
     private final Duration budget;
+    private final Duration uploadBudget;
     private final Clock clock;
     private final Sleeper sleeper;
 
     public FiletransTranscriber(Gateway gateway, Duration budget) {
-        this(gateway, budget, Clock.systemUTC(), Thread::sleep);
+        this(gateway, budget, DEFAULT_UPLOAD_BUDGET);
+    }
+
+    public FiletransTranscriber(Gateway gateway, Duration budget, Duration uploadBudget) {
+        this(gateway, budget, uploadBudget, Clock.systemUTC(), Thread::sleep);
     }
 
     FiletransTranscriber(Gateway gateway, Duration budget, Clock clock, Sleeper sleeper) {
+        this(gateway, budget, DEFAULT_UPLOAD_BUDGET, clock, sleeper);
+    }
+
+    FiletransTranscriber(Gateway gateway, Duration budget, Duration uploadBudget, Clock clock, Sleeper sleeper) {
         if (budget.isZero() || budget.isNegative()) {
             throw new IllegalArgumentException("Filetrans time budget must be positive");
         }
+        if (!uploadBudget.isPositive()) {
+            throw new IllegalArgumentException("Filetrans upload budget must be positive");
+        }
         this.gateway = gateway;
         this.budget = budget;
+        this.uploadBudget = uploadBudget;
         this.clock = clock;
         this.sleeper = sleeper;
     }
@@ -105,7 +130,7 @@ public final class FiletransTranscriber {
                 }
                 TemporaryAudio temporaryAudio;
                 try {
-                    temporaryAudio = upload(audio.path(), progress);
+                    temporaryAudio = upload(audio.path(), progress, store);
                 } catch (Failure failure) {
                     return finish(store, progress, expired(progress) ? Status.TIMED_OUT : Status.FAILED);
                 }
@@ -166,20 +191,51 @@ public final class FiletransTranscriber {
         }
     }
 
-    private TemporaryAudio upload(Path path, Progress progress) throws Failure, InterruptedException {
-        for (int attempt = 1; ; attempt++) {
-            try {
-                return gateway.upload(path, remaining(progress));
-            } catch (Failure failure) {
-                if (failure.kind != FailureKind.RETRYABLE || attempt >= MAX_SUBMISSIONS || expired(progress)) {
-                    throw failure;
-                }
-                pause(progress, failure.retryAfter == null ? Duration.ofSeconds(attempt) : failure.retryAfter);
-                if (expired(progress)) {
-                    throw failure;
+    private TemporaryAudio upload(Path path, Progress progress, ProgressStore store) throws Failure, InterruptedException {
+        UploadProgress upload = progress.upload;
+        if (upload == null) {
+            Instant deadline = clock.instant().plus(uploadBudget);
+            if (progress.deadline != null && progress.deadline.isBefore(deadline)) {
+                deadline = progress.deadline;
+            }
+            upload = new UploadProgress(deadline, 0, null);
+        }
+        while (upload.attempts < MAX_UPLOAD_ATTEMPTS) {
+            if (upload.retryAt != null) {
+                Duration delay = Duration.between(clock.instant(), upload.retryAt);
+                if (delay.isPositive()) {
+                    sleeper.sleep(delay);
                 }
             }
+            if (!clock.instant().isBefore(upload.deadline)) {
+                break;
+            }
+            upload = new UploadProgress(upload.deadline, upload.attempts + 1, null);
+            store.save(progress.withUpload(upload));
+            Duration remaining = Duration.between(clock.instant(), upload.deadline);
+            if (!remaining.isPositive()) {
+                break;
+            }
+            try {
+                var temporaryAudio = gateway.upload(path, remaining);
+                if (clock.instant().isBefore(upload.deadline)) {
+                    return temporaryAudio;
+                }
+                break;
+            } catch (Failure failure) {
+                Instant now = clock.instant();
+                Duration remainingAfterFailure = Duration.between(now, upload.deadline);
+                if (failure.kind != FailureKind.RETRYABLE || upload.attempts >= MAX_UPLOAD_ATTEMPTS
+                        || !remainingAfterFailure.isPositive()) {
+                    throw failure;
+                }
+                Duration delay = failure.retryAfter == null ? Duration.ofSeconds(upload.attempts) : failure.retryAfter;
+                Instant retryAt = delay.compareTo(remainingAfterFailure) < 0 ? now.plus(delay) : upload.deadline;
+                upload = new UploadProgress(upload.deadline, upload.attempts, retryAt);
+                store.save(progress.withUpload(upload));
+            }
         }
+        throw new Failure(FailureKind.RETRYABLE);
     }
 
     private Result mapResult(ProgressStore store, Progress progress, FiletransAudioExtractor.Audio audio,

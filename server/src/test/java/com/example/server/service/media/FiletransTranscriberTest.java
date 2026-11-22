@@ -1,5 +1,6 @@
 package com.example.server.service.media;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Path;
@@ -13,6 +14,7 @@ import java.util.List;
 import static com.example.server.service.media.FiletransTranscriber.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
@@ -110,7 +112,82 @@ class FiletransTranscriberTest {
         assertEquals(Status.SUCCEEDED, service().transcribe(audio, store).status());
         assertEquals(1, store.progress.submissions());
         assertEquals(clock.initial.plusSeconds(1).plus(window), store.progress.deadline());
+        var calls = inOrder(gateway);
+        calls.verify(gateway).upload(audio.path(), Duration.ofSeconds(120));
+        calls.verify(gateway).upload(audio.path(), Duration.ofSeconds(119));
+        calls.verify(gateway).submit(any(), eq(window));
+    }
+
+    @Test
+    void uploadAttemptsAndBackoffUseOneBudgetAndNeverSubmitAfterItExpires() throws Exception {
+        when(gateway.upload(any(), any())).thenAnswer(invocation -> {
+            assertEquals(Duration.ofSeconds(120), invocation.getArgument(1));
+            clock.now = clock.now.plusSeconds(70);
+            throw new Failure(FailureKind.RETRYABLE, Duration.ofSeconds(10));
+        }).thenAnswer(invocation -> {
+            assertEquals(Duration.ofSeconds(40), invocation.getArgument(1));
+            clock.now = clock.now.plusSeconds(40);
+            throw new Failure(FailureKind.RETRYABLE);
+        });
+
+        assertEquals(Status.FAILED, service().transcribe(audio, store).status());
+        assertEquals(clock.initial.plusSeconds(120), clock.instant());
+        assertEquals(0, store.progress.submissions());
         verify(gateway, times(2)).upload(any(), any());
+        verify(gateway, never()).submit(any(), any());
+    }
+
+    @Test
+    void resumesTheUploadBudgetAfterInterruptionDuringBackoff() throws Exception {
+        when(gateway.upload(audio.path(), Duration.ofSeconds(120))).thenAnswer(invocation -> {
+            clock.now = clock.now.plusSeconds(90);
+            throw new Failure(FailureKind.RETRYABLE, Duration.ofSeconds(20));
+        });
+        var interrupted = new FiletransTranscriber(gateway, window, clock, delay -> {
+            throw new InterruptedException();
+        });
+        assertThrows(InterruptedException.class, () -> interrupted.transcribe(audio, store));
+        var mapper = new ObjectMapper().findAndRegisterModules();
+        store.progress = mapper.readValue(mapper.writeValueAsString(store.progress), Progress.class);
+        when(gateway.upload(audio.path(), Duration.ofSeconds(10)))
+                .thenThrow(new Failure(FailureKind.RETRYABLE, Duration.ofSeconds(30)));
+
+        assertEquals(Status.FAILED, service().transcribe(audio, store).status());
+        assertEquals(clock.initial.plusSeconds(120), clock.instant());
+        verify(gateway, times(2)).upload(any(), any());
+        verify(gateway, never()).submit(any(), any());
+    }
+
+    @Test
+    void resumesLegacyCheckpointsAndUsesTheConfiguredUploadBudget() throws Exception {
+        var mapper = new ObjectMapper().findAndRegisterModules();
+        store.progress = mapper.readValue("""
+                {"submissions":0,"deadline":null,"taskId":null,"referenceExpiry":null,
+                 "submissionInFlight":false,"retryAt":null,"terminal":null}
+                """, Progress.class);
+        when(gateway.upload(any(), any())).thenThrow(new Failure(FailureKind.RETRYABLE));
+        var configured = new FiletransTranscriber(gateway, window, Duration.ofSeconds(45),
+                clock, delay -> clock.now = clock.now.plus(delay));
+
+        assertEquals(Status.FAILED, configured.transcribe(audio, store).status());
+        var calls = inOrder(gateway);
+        calls.verify(gateway).upload(audio.path(), Duration.ofSeconds(45));
+        calls.verify(gateway).upload(audio.path(), Duration.ofSeconds(44));
+        calls.verify(gateway).upload(audio.path(), Duration.ofSeconds(42));
+        calls.verifyNoMoreInteractions();
+    }
+
+    @Test
+    void reuploadIsBoundedByTheRemainingTranscriptionTime() throws Exception {
+        Instant deadline = clock.instant().plusSeconds(15);
+        store.progress = new Progress(1, deadline, null, null, false, null, null);
+        when(gateway.upload(audio.path(), Duration.ofSeconds(15)))
+                .thenThrow(new Failure(FailureKind.RETRYABLE, Duration.ofSeconds(20)));
+
+        assertEquals(Status.TIMED_OUT, service().transcribe(audio, store).status());
+        assertEquals(deadline, clock.instant());
+        verify(gateway).upload(audio.path(), Duration.ofSeconds(15));
+        verify(gateway, never()).submit(any(), any());
     }
 
     @Test

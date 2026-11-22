@@ -71,7 +71,7 @@ mvn "-Dviewai.eval.timed.dir=$out" '-Dtest=TimedChunkBenchmarkTest#compareNatura
 | 同源短 Ogg | 复制前 59 秒音频包，抽轨日志仍有 `10.1875 ms` 抖动。生产提取器导出的 WAV 经生产网关上传并完成 Filetrans，开头、中间和近结尾各一处句段的识别词及起止时间通过对照，实际使用的起止时间容差为 `500 ms`。 |
 | 延迟 AAC | 生产提取器保留 `1936 ms` 的媒体起点。真实 Filetrans 的三处句段相对正常版均保留约 `2000 ms` 的内容延迟。Chrome 还能按此前延迟样片的三个语音引用时间 seek。 |
 | 时间异常 | 日志回归覆盖前跳、后跳和逐帧积累的漂移。另用 FFmpeg 生成两份 PCM/Matroska 夹具，分别制造 200 ms 前跳和 1.5% 的时间轴漂移。生产抽轨器均报时间不连续。 |
-| 完整 WAV 上传 | 生产网关在上传约 45.5 MB 的 WAV 时触发 30 秒请求超时，Filetrans 提交次数为 `0`。仅延长 OSS 上传请求超时的本地对照已成功，见下文。 |
+| 完整 WAV 上传 | 修复前，网关上传约 45.5 MB 的 WAV 时触发 30 秒请求超时，Filetrans 提交次数为 `0`。修复后使用独立上传预算，见下文。 |
 
 Chrome 测试直接在媒体元素上验证 seek。句段对照使用前一轮冻结的 Filetrans 数据，另由前端测试核对引用链接写入的跳转位置。人工听标及本轮 ViewAI 页面上传和引用点击回归待补。
 
@@ -89,9 +89,18 @@ mvn '-Dviewai.test.ffmpeg=ffmpeg' "-Dviewai.test.europeExcerpt=$out/europe-excer
 
 | 对照 | 实测结果 |
 | --- | --- |
-| 当前网关，OSS 上传请求上限 30 秒 | 已开始写请求体，`30.015 s` 时抛出 `InterruptedIOException: timeout`，未收到 OSS 响应。 |
+| 修复前的网关，OSS 上传请求上限 30 秒 | 已开始写请求体，`30.015 s` 时抛出 `InterruptedIOException: timeout`，未收到 OSS 响应。 |
 | 本地实验，仅将 OSS 上传请求上限提高到 120 秒 | `70.088 s` 发完请求体，`72.238 s` 收到 OSS HTTP 200。随后提交、轮询并下载完整 Filetrans 结果，得到 106 个句段。 |
 
-这次失败发生在客户端的上传时限，文件大小在实测凭证允许范围内。120 秒对照仅编译到本地测试目录。建议给 OSS 上传单独配置超时，并限制整个上传重试阶段的总耗时。获取凭证、提交、轮询及下载仍用现有请求时限，转写预算仍从首次提交开始计时。
+这次失败发生在客户端的上传时限，文件大小在实测凭证允许范围内。生产代码通过 `ALIYUN_FILETRANS_UPLOAD_TIMEOUT` 配置每轮上传的总预算，默认 `PT2M`。获取凭证、单次上传及最多两次重试的退避均计入该预算。检查点保存上传截止时间、已消费的尝试和退避时刻。首次转写提交后若需要重新上传，上传预算同时受剩余转写时间限制。凭证、提交、查询和下载的单请求上限仍为 30 秒，转写预算仍从首次提交开始计时。
+
+修复后，原始 Ogg 通过生产抽轨器、网关与转写器得到 106 个映射到媒体时间轴的句段，开头、中间和结尾各一处时间锚点的起止误差均在 500 ms 以内。单条集成测试约耗时 103 秒，包括抽轨、上传、提交、轮询和结果下载。服务进程重启后的恢复由检查点序列化回归覆盖，真实重启与不同部署网络的表现待验证。
+
+在 `server` 目录设置 `VIEWAI_FILETRANS_TEST_KEY` 后，可对原始 Ogg 重跑完整生产组件集成测试。
+
+```powershell
+$out = Join-Path (Get-Location) 'target/natural-chunk-benchmark'
+mvn '-Dviewai.test.ffmpeg=ffmpeg' "-Dviewai.test.europeOgg=$out/europe.ogg" '-Dtest=BailianFiletransIntegrationTest#transcribesTheEntireOriginalOggThroughTheDefaultUploadBudget' test
+```
 
 可用的替代方案是把整个音轨无损编码成 FLAC。本素材从 45.49 MB 降到 24.71 MB，解码 PCM 校验一致，先前已用评测脚本转写出 106 个句段。生产接入时需让临时上传文件名和 MIME 都与格式匹配。更长文件或不稳定网络可以使用私有 OSS 的分片或断点续传，完成后给 Filetrans 短期签名下载 URL。 [百炼临时存储与限制](https://help.aliyun.com/zh/model-studio/get-temporary-file-url) · [OSS 上传方式](https://www.alibabacloud.com/help/en/oss/user-guide/upload-objects-to-oss/) · [OSS 签名下载](https://www.alibabacloud.com/help/en/oss/user-guide/download-files/)

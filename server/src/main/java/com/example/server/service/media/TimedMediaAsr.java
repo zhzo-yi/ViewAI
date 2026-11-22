@@ -23,11 +23,12 @@ public class TimedMediaAsr {
                          @Value("${ai.bailian.api-key:}") String apiKey,
                          @Value("${ai.bailian.filetrans.base-url:https://dashscope.aliyuncs.com/api/v1}") String baseUrl,
                          @Value("${ai.bailian.filetrans.timeout:PT5M}") Duration timeout,
+                         @Value("${ai.bailian.filetrans.upload-timeout:PT2M}") Duration uploadTimeout,
                          @Value("${tool.ffmpeg.dir:}") String ffmpegDir) {
         this.checkpoints = checkpoints;
         String ffmpeg = ffmpegDir.isBlank() ? "ffmpeg" : Path.of(ffmpegDir, "ffmpeg").toString();
         this.extractor = new FiletransAudioExtractor(ffmpeg, Duration.ofMinutes(15));
-        this.transcriber = new FiletransTranscriber(new BailianFiletransGateway(baseUrl, apiKey, mapper), timeout);
+        this.transcriber = new FiletransTranscriber(new BailianFiletransGateway(baseUrl, apiKey, mapper), timeout, uploadTimeout);
     }
 
     public Output transcribe(String media, Path wav, Long mediaId, String analysisId) throws InterruptedException {

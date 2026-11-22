@@ -10,16 +10,49 @@ import okhttp3.ResponseBody;
 import okio.Buffer;
 import org.junit.jupiter.api.Test;
 
+import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import static com.example.server.service.media.FiletransTranscriber.*;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class BailianFiletransGatewayTest {
     private static final Duration TIMEOUT = Duration.ofSeconds(2);
+
+    @Test
+    void onlyOssUploadUsesTheRemainingUploadBudgetBeyondThirtySeconds() throws Exception {
+        var limits = new ArrayList<Long>();
+        var clock = mock(Clock.class);
+        var started = Instant.parse("2026-11-22T00:00:00Z");
+        when(clock.instant()).thenReturn(started, started.plusSeconds(10));
+        var http = new OkHttpClient.Builder().addInterceptor(chain -> {
+            limits.add(TimeUnit.NANOSECONDS.toSeconds(chain.call().timeout().timeoutNanos()));
+            String body = switch (limits.size()) {
+                case 1 -> """
+                        {"data":{"upload_host":"https://input.oss-cn-beijing.aliyuncs.com","upload_dir":"demo",
+                         "oss_access_key_id":"id","signature":"sig","policy":"policy",
+                         "x_oss_object_acl":"private","x_oss_forbid_overwrite":"true"}}
+                        """;
+                case 3 -> "{\"output\":{\"task_id\":\"abc\"}}";
+                default -> "";
+            };
+            return new Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("OK")
+                    .body(ResponseBody.create(body, MediaType.get("application/json"))).build();
+        }).build();
+        var gateway = new BailianFiletransGateway(http, "https://dashscope.aliyuncs.com/api/v1", "example-key",
+                new ObjectMapper(), clock);
+
+        var audio = gateway.upload(Path.of("audio.wav"), Duration.ofSeconds(120));
+        assertEquals("abc", gateway.submit(audio, Duration.ofMinutes(5)));
+        assertEquals(List.of(30L, 110L, 30L), limits);
+    }
 
     @Test
     void submitsAsynchronouslyAndDownloadsWholeSentencesWithoutSendingTheApiKeyToOss() throws Exception {

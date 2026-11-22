@@ -161,7 +161,8 @@ public final class BailianFiletransGateway implements Gateway {
     }
 
     private JsonNode readJson(Request request, Duration timeout, boolean submit) throws Failure {
-        try (var response = execute(request, timeout)) {
+        Duration requestTime = timeout.compareTo(REQUEST_TIMEOUT) < 0 ? timeout : REQUEST_TIMEOUT;
+        try (var response = execute(request, requestTime)) {
             if (response.body() == null) {
                 throw new IOException("Missing response body");
             }
@@ -201,7 +202,7 @@ public final class BailianFiletransGateway implements Gateway {
 
     private okhttp3.Response execute(Request request, Duration timeout) throws IOException {
         var call = http.newCall(request);
-        call.timeout().timeout(Math.max(1, Math.min(REQUEST_TIMEOUT.toMillis(), timeout.toMillis())), TimeUnit.MILLISECONDS);
+        call.timeout().timeout(Math.max(1, timeout.toMillis()), TimeUnit.MILLISECONDS);
         return call.execute();
     }
 
