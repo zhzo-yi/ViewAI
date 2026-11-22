@@ -11,6 +11,7 @@ import com.alibaba.fastjson2.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Service;
 
@@ -54,13 +55,16 @@ public class VideoContextService {
     private final ThreadPoolTaskExecutor ocrExecutor;
     private final AgentTelemetry telemetry;
     private final TimedMediaAsr timedAsr;
+    private final String ffmpeg;
+    private final String ffprobe;
 
     public VideoContextService(SegmentedTranscriptionService transcriptionService,
                                OcrUtils ocrUtils,
                                MinioUtils minioUtils,
                                @Qualifier("asrExecutor") ThreadPoolTaskExecutor asrExecutor,
                                @Qualifier("ocrExecutor") ThreadPoolTaskExecutor ocrExecutor,
-                               AgentTelemetry telemetry, TimedMediaAsr timedAsr) {
+                               AgentTelemetry telemetry, TimedMediaAsr timedAsr,
+                               @Value("${tool.ffmpeg.dir:}") String ffmpegDir) {
         this.transcriptionService = transcriptionService;
         this.ocrUtils = ocrUtils;
         this.minioUtils = minioUtils;
@@ -68,6 +72,12 @@ public class VideoContextService {
         this.ocrExecutor = ocrExecutor;
         this.telemetry = telemetry;
         this.timedAsr = timedAsr;
+        this.ffmpeg = mediaTool(ffmpegDir, "ffmpeg");
+        this.ffprobe = mediaTool(ffmpegDir, "ffprobe");
+    }
+
+    private static String mediaTool(String directory, String executable) {
+        return directory.isBlank() ? executable : Path.of(directory, executable).toString();
     }
 
     public VideoContext build(String videoPath, String userGoal) {
@@ -161,7 +171,7 @@ public class VideoContextService {
 
     private long mediaDuration(String source, Path workDir) throws Exception {
         Path output = workDir.resolve("duration.txt");
-        var process = new ProcessBuilder("ffprobe", "-v", "error", "-show_entries", "format=duration",
+        var process = new ProcessBuilder(ffprobe, "-v", "error", "-show_entries", "format=duration",
                 "-of", "default=noprint_wrappers=1:nokey=1", source)
                 .redirectErrorStream(true).redirectOutput(output.toFile()).start();
         try {
@@ -274,7 +284,7 @@ public class VideoContextService {
         Process process = null;
         try {
             process = new ProcessBuilder(
-                    "ffprobe", "-v", "error",
+                    ffprobe, "-v", "error",
                     "-select_streams", "v",
                     "-show_entries", "stream=codec_type:stream_disposition=attached_pic",
                     "-of", "json", path)
@@ -358,7 +368,7 @@ public class VideoContextService {
         Files.createDirectories(frameDir);
         List<Long> timestamps = new ArrayList<>();
         runCommand(List.of(
-                "ffmpeg", "-y", "-i", videoPath,
+                ffmpeg, "-y", "-i", videoPath,
                 "-vf", "select=eq(n\\,0)+gt(scene\\,0.35)+gte(t-prev_selected_t\\,30),showinfo",
                 // 用 -fps_mode 而非 -vsync：后者自 ffmpeg 5.0 起弃用、8.0 起移除，
                 // 在 ffmpeg 9 上会直接报 "Unrecognized option 'vsync'" 导致抽帧失败。

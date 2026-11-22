@@ -134,8 +134,10 @@ class TimedChunkBenchmarkTest {
             var asr = mock(TimedMediaAsr.class);
             when(asr.transcribe(anyString(), any(Path.class), eq(2L), eq("natural-ocr")))
                     .thenReturn(new TimedMediaAsr.Output(List.of(), null));
+            Path toolDirectory = Path.of(System.getProperty("viewai.eval.timed.ffmpeg")).getParent();
             var contextService = new VideoContextService(mock(SegmentedTranscriptionService.class),
-                    new OcrUtils(env("OCR_COMMAND", "tesseract")), objects, executor, executor, mock(AgentTelemetry.class), asr);
+                    new OcrUtils(env("OCR_COMMAND", "tesseract")), objects, executor, executor, mock(AgentTelemetry.class), asr,
+                    toolDirectory == null ? "" : toolDirectory.toString());
             var context = contextService.build(silent.toString(), "", null, 2L, "natural-ocr");
             assertNull(context.asrWarning());
             assertFalse(context.segments().isEmpty());
