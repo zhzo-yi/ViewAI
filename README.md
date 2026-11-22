@@ -1,8 +1,7 @@
 <div align="center">
-  <h2>ViewAI</h2>
+  <h1>ViewAI</h1>
   
   <p>
-    <a href="https://github.com/Xiaoc7r/DOVideo-AI/stargazers"><img src="https://img.shields.io/github/stars/Xiaoc7r/DOVideo-AI?style=flat-square" alt="GitHub Stars"></a>
     <img src="https://img.shields.io/badge/Java-21-E76F00?style=flat-square" alt="Java 21">
     <img src="https://img.shields.io/badge/Spring%20Boot-3.5.9-6DB33F?style=flat-square" alt="Spring Boot 3.5.9">
     <img src="https://img.shields.io/badge/Vue-3-42B883?style=flat-square" alt="Vue 3">
@@ -14,28 +13,28 @@
   </p>
 </div>
 
-<div align="center">
-
-面向长视频内容理解的 <strong>Video Agent</strong>。
-
-致力于将长视频转化为可检索、可追溯、可继续追问的结构化知识。
-
-<div align="center">
-
-
-
-</div>
-
-
-</div>
+基于 Java、Spring Boot 和 LangChain4j 的长视频分析工作台。上传视频或音频后，可以用自然语言检索和追问。回答里的语音与画面引用可直接跳到原素材。
 
 **项目来源**　ViewAI 基于 [Xiaoc7r/DOVideo-AI](https://github.com/Xiaoc7r/DOVideo-AI) 迭代，沿用原项目的长视频分析架构。
 
-**我的改动（xiangyuhe0217-cyber）**
+## ViewAI v1 改了什么
 
-- 将默认 LLM 切换到 DeepSeek 官方 API，并记录基准测量。提供 28 次跑批、3 项质量实测及原始记录。[提交](https://github.com/zhzo-yi/ViewAI/commit/843b92b) · [基准与复现步骤](docs/benchmark/README.md)
-- 新增阿里云百炼 ASR 和 Embedding 适配，支持与原有提供商独立切换。[提交](https://github.com/zhzo-yi/ViewAI/commit/cbbfa33)
-- 支持纯音频上传，跳过抽帧和 OCR，复用后续的语音分析和追问流程。[提交](https://github.com/zhzo-yi/ViewAI/commit/adc6582)
+本轮由 **xiangyuhe0217-cyber** 实现，重点是让长视频的语音和画面证据可定位、可检索，长任务可恢复。
+
+| 改动 | 解决的问题 |
+| --- | --- |
+| **整轨转写与句段时间戳** | 将旧的 60 秒固定音频切片改为整轨 WAV + 百炼 Filetrans。按音轨起始偏移映射模型句段，延迟音轨的语音引用仍能跳回原视频位置。 |
+| **按完整句段分块，关联 OCR 显示区间** | chunk 仅在完整 ASR 句段之间切分，默认跨度预算 120 秒。OCR 按显示区间求交，静音画面可独立检索。初次分析与追问都保留原始句段或帧的引用时间。 |
+| **分开限制上传和转写，支持重启恢复** | 保存上传截止时间、尝试次数和远端任务 ID。重启后用原预算接手，已提交的任务继续轮询。上传预算耗尽时返回可用 OCR，重分析失败时保留原报告与语音引用。 |
+| **处理 LangChain4j 模型结束原因** | 异步分析与追问区分资源不足与生成中止。资源不足按现有上限重试，生成中止直接失败，避免把部分文本写成成功结果。 |
+
+### 实测结果
+
+- **音画引用**：正常和音轨延迟 2 秒的 MP4 均完成分析。开头语音引用从 `4.240 s` 移至 `6.236 s`，画面 `MARK TWO` 仍指向 `32.000 s`。 [项目验收记录](docs/viewai-media-iteration.md#第一版实现验收顺序)
+- **检索与上下文**：两份真实素材、12 道标注题的 Qdrant 对照中，120 秒方案与旧 5 分钟基线的必需证据 Recall@3 均为 **95.8%**。同批题的 Top 3 上下文文本由 **49,231** 降至 **20,352** 字符，约减少 **59%**。完整排名、nDCG 与样本限制见 [真实媒体评测](docs/benchmark/natural-chunk-evaluation.md)。
+- **长录音与恢复**：23 分 41 秒的公开普通话录音转写得到 **106 个句段**，浏览器实测初次报告和追问的音频引用可跳转。轮询中重启只提交了一次 Filetrans。 [页面端到端实测](docs/benchmark/natural-chunk-evaluation.md#完整录音的页面端到端回归) · [重启实测](docs/benchmark/natural-chunk-evaluation.md#上传中断与服务重启)
+
+此前的个人改动还包括 DeepSeek API 接入与基准测量、百炼 ASR 与 Embedding 适配，以及纯音频上传。 [早期基准与复现](docs/benchmark/README.md)
 
 ## 项目预览
 
@@ -63,11 +62,11 @@
 
 ## 核心功能
 
-长视频处理天然是**长耗时、高资源消耗、外部调用成本敏感**的场景。DoVideoAI 的设计都围绕这一背景展开，可以概括为四层能力。
+ViewAI 将大文件上传、异步分析、时序证据检索和多轮追问连成一条工作流。
 
 ### 🎬 可靠的视频任务链路
 
-> 把大文件上传与耗时的视频解析从请求主链路中剥离，提交即返回，不阻塞、不重复烧钱。
+> 文件分片上传，分析任务由后台异步执行。
 
 - **分片上传 + 断点续传** — 前端按 5 MB 分片，Redis 记录已完成分片，MinIO 保存合并后的视频，弱网中断后可从断点续传。
 - **异步削峰** — RocketMQ 将视频解析移出请求线程，提交后立即返回任务 ID；Redisson 按「内容指纹 + 分析目标」加锁，拦截并发与重复消费。
@@ -77,22 +76,20 @@
 
 > 把语音、画面文字与时间戳融合成一份可检索、可校验的统一上下文。
 
-- **双分支抽取** — FFmpeg 将音频按 60 秒切片，同时通过场景变化检测抽取关键帧，并以 30 秒保底采样避免遗漏静态板书。
+- **双分支抽取** — FFmpeg 导出完整音轨，由 Filetrans 返回带毫秒时间的句段。视觉分支根据画面变化和采样间隔提取关键帧，再做 OCR。
 - **并行与容错** — ASR 与 OCR 使用独立有界线程池并行执行；相邻画面通过感知哈希去重，单路失败时仍保留另一条有效信息。
 - **统一结构** — 语音区间、OCR 文本、关键帧与时间戳被合并为统一的 `VideoSegment`，后续检索与校验不再依赖底层模型格式。
 - **纯音频素材** — 上传 MP3、WAV、M4A 等音频时，用 `ffprobe` 探测不到视频流即跳过抽帧与 OCR，只保留语音分支；
   上下文、Agent 分析、分块检索与追问等后续链路与视频完全共用，不需要单独的处理路径。
 
 ```text
-[02:00 - 03:00]
-ASR      接下来讲解二叉树的前序遍历
-OCR      前序遍历：根节点、左子树、右子树
-Evidence frame_000125.jpg
+ASR  [02:01.240–02:04.620] 接下来讲解二叉树的前序遍历
+OCR  [02:00.000] 前序遍历：根节点、左子树、右子树
 ```
 
 ### 🔁 有证据约束的 AgentLoop
 
-> 每条结论都必须绑定可在原始视频中核验的时间戳证据，拒绝模型自由发挥。
+> 报告和追问回答附带可在原始视频中核验的时间戳证据。
 
 - **角色分工** — Planner 将用户目标拆成可执行任务，Executor 生成固定结构的结论、证据与建议。
 - **闭环校验** — Critic 检查目标覆盖、结构完整性与时间戳证据；不通过时依据缺失内容和时间范围定向重新检索。
@@ -104,7 +101,7 @@ Evidence frame_000125.jpg
 
 > 面向数小时长视频的分段检索，以及分阶段可恢复的任务状态机。
 
-- **混合检索** — 每 5 分钟生成片段摘要、关键词与 Embedding，通过关键词匹配与 Qdrant 语义召回选出 TopK 原始证据。
+- **混合检索** — 对时序 chunk 生成摘要、关键词和 Embedding，通过关键词匹配与 Qdrant 语义召回选出相关句段及画面。
 - **优雅降级** — Qdrant 或 Embedding 服务不可用时，退化到本地关键词与已有向量排序，不阻断主分析链路。
 - **断点恢复** — Checkpoint 以 MySQL 为恢复真源、Redis 为热缓存，持久化 `VideoContext`、分块、计划、Critic 状态与最终结果。
 - **状态可观测** — 前端通过 SSE 接收任务阶段；失败消息写入独立失败主题与失败任务表，可由管理接口重新投递。
@@ -135,11 +132,11 @@ sequenceDiagram
         State-->>Worker: 返回最近成功阶段
     else 首次解析
         par 语音分支
-            Worker->>Context: FFmpeg 分段 + ASR
+            Worker->>Context: 整轨抽取 + Filetrans 句段
         and 视觉分支
             Worker->>Context: 关键帧抽取 + OCR
         end
-        Context->>State: 保存时序多模态上下文
+        Context->>State: 保存句段、OCR 证据与分块
     end
 
     Worker->>Search: 摘要、关键词与 Embedding 混合检索
@@ -161,7 +158,7 @@ sequenceDiagram
 | API | Java 21、Spring Boot 3.5.9、Undertow、MyBatis-Plus | 鉴权、媒体管理、任务编排与 REST API |
 | 异步与缓存 | RocketMQ 5.3.4、Redis 7.4、Redisson | 异步削峰、状态缓存、限流、锁与消费幂等 |
 | 数据与存储 | MySQL 8、MinIO、Qdrant | 业务数据、视频对象、Checkpoint 与向量检索 |
-| 视频与 AI | FFmpeg、Tesseract、LangChain4j、DeepSeek、Qwen3-ASR、text-embedding-v4 | 音视频处理、多模态解析、Agent 推理与 Embedding |
+| 视频与 AI | FFmpeg、ffprobe、Tesseract、LangChain4j、DeepSeek、Qwen3-ASR Filetrans、text-embedding-v4 | 音视频处理、句段转写、帧 OCR、Agent 推理与 Embedding |
 | 部署 | Docker Compose | 本地中间件编排 |
 
 ## 本地运行
@@ -173,7 +170,7 @@ sequenceDiagram
 | JDK | 21 | 后端运行环境 |
 | Node.js | 22 | Vue 与 Vite 构建环境 |
 | Docker | Compose v2 | 启动 MySQL、Redis、MinIO、Qdrant 与 RocketMQ |
-| FFmpeg | 可在终端调用 | 音频切分与关键帧抽取 |
+| FFmpeg / ffprobe | 可在终端调用，或配置 `FFMPEG_DIR` | 整轨导出、媒体探测和关键帧抽取 |
 | Tesseract | 安装 `chi_sim` 与 `eng` | 中英文关键帧 OCR |
 | yt-dlp | 可选 | 仅解析在线视频链接时需要 |
 
@@ -184,6 +181,7 @@ java -version
 node --version
 docker compose version
 ffmpeg -version
+ffprobe -version
 tesseract --version
 ```
 
@@ -205,41 +203,25 @@ AGENT_MAX_DURATION_MS=600000                     # V4 系列推理更慢，沿�
 AGENT_MAX_ESTIMATED_TOKENS=200000
 ```
 
-DeepSeek 官方当前提供 `deepseek-flash`（V4.1-Flash）与 `deepseek-v4-pro`（V4-Pro）两个模型。
-同一段素材实测：`deepseek-flash` 约 113 s、`deepseek-v4-pro` 约 510 s，日常用 flash 即可，需要更强推理时再切 pro。
+配置模板使用 `deepseek-flash`。早期本地对照的模型和耗时见 [基准记录](docs/benchmark/README.md)。
 
 若想继续用硅基流动，把上面三个变量换回 `https://api.siliconflow.cn/v1` 与 `deepseek-ai/DeepSeek-V3.2` 即可，代码无需改动。
 
 #### ASR 与 Embedding 服务商
 
-LLM 走的是 OpenAI 兼容协议，改 `SILICONFLOW_BASE_URL` 与 `LLM_MODEL` 即可指向任意兼容服务。
-ASR 与 Embedding 的服务商则通过两个变量分别选择，两者可以独立切换：
-
-| 变量 | 可选值 | 本版本默认 | 使用的模型配置 |
-| :--- | :--- | :--- | :--- |
-| `ASR_PROVIDER` | `siliconflow` / `bailian` | `bailian` | `ASR_MODEL` 或 `ALIYUN_ASR_MODEL` |
-| `EMBEDDING_PROVIDER` | `siliconflow` / `bailian` | `bailian` | `EMBEDDING_MODEL` 或 `ALIYUN_EMBEDDING_MODEL` |
-
-选择 `bailian`（阿里云百炼）时需要额外配置：
+新版异步分析使用阿里云百炼 Filetrans，需要在本地填写 `ALIYUN_API_KEY`。上传预算涵盖凭证、请求和重试退避，转写预算从首次提交起算。
 
 ```env
 ALIYUN_API_KEY=sk-xxxxxxxx
-ALIYUN_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
-ALIYUN_ASR_MODEL=qwen3-asr-flash
+ALIYUN_FILETRANS_BASE_URL=https://dashscope.aliyuncs.com/api/v1
+ALIYUN_FILETRANS_UPLOAD_TIMEOUT=PT2M
+ALIYUN_FILETRANS_TIMEOUT=PT5M
+TIMED_CHUNK_SPAN_MS=120000
+EMBEDDING_PROVIDER=bailian
 ALIYUN_EMBEDDING_MODEL=text-embedding-v4
 ```
 
-如果想完全回到原项目的硅基流动方案，把两个 provider 都设为 `siliconflow` 并配置
-`SILICONFLOW_API_KEY` / `ASR_URL` / `ASR_MODEL` / `EMBEDDING_MODEL` 即可，两套实现通过
-`@ConditionalOnProperty` 互斥装配，不会冲突。
-
-两种服务商的调用方式不同：硅基流动的 ASR 是 OpenAI 风格的 `/audio/transcriptions` 多段表单直传音频文件；
-百炼没有该接口，音频要转成 base64 data URI 走 `chat/completions` 的 `input_audio` 消息，
-因此单段音频受百炼 10 MB 上限约束（项目本来就按 60 秒切片，正常分片远小于该值）。
-
-切换 Embedding 服务商时注意向量维度：`BAAI/bge-m3` 与 `text-embedding-v4` 默认都是 1024 维，
-但如果换成维度不同的模型，需要先删除 Qdrant 中的 `video_chunks` collection，否则写入会因维度不匹配被拒绝。
-另外，只有超过 5 分钟的视频才会走分块与向量检索，短视频直接使用全量上下文。
+`ASR_PROVIDER` 用于旧版分段转写入口，`EMBEDDING_PROVIDER` 可独立选择 `bailian` 或 `siliconflow`。更换 Embedding 模型时，可设置新的 `QDRANT_COLLECTION` 并重建索引，以便保留原集合。
 
 ### 2. 启动中间件
 
@@ -282,6 +264,8 @@ npm run dev
 
 浏览器访问 `http://localhost:5173`。开发环境默认通过 Vite 代理访问后端；后端地址不同时修改 `VITE_DEV_PROXY_TARGET`，前后端分开部署时再设置 `VITE_API_BASE_URL`。
 
+Windows PowerShell 命令和页面检查项见 [本地验收清单](docs/viewai-v1-acceptance.md)。
+
 只查看前端 Agent 工作台时，可以打开 `http://localhost:5173/?demo`。Demo 模式使用内置示例数据，不依赖后端服务。
 
 ### 常见问题
@@ -290,7 +274,8 @@ npm run dev
 | :--- | :--- |
 | 后端无法连接 MySQL 或 Redis | 运行 `docker compose --env-file .env ps`，确认服务健康且 `.env` 密码一致 |
 | 页面提示无法连接后端 | 先访问 `/health`；再检查 `VITE_DEV_PROXY_TARGET` 或 `VITE_API_BASE_URL` |
-| 视频解析提示命令不存在 | 确认 `ffmpeg`、`tesseract` 可在终端执行，必要时配置 `FFMPEG_DIR`、`OCR_COMMAND` |
+| 视频解析提示命令不存在 | 确认 `ffmpeg`、`ffprobe` 和 `tesseract` 可执行，必要时配置 `FFMPEG_DIR`、`OCR_COMMAND` |
+| 链接导入提示 `Cannot run program "yt-dlp"` | 安装 `yt-dlp`，将 `YTDLP_PATH` 设为可执行文件的绝对路径并重启后端。文件上传可直接使用。 |
 | AI 接口返回 401 或 `Token is invalid` | LLM 检查 `SILICONFLOW_API_KEY` 与 `SILICONFLOW_BASE_URL` 是否匹配（DeepSeek Key 配硅基流动地址必然 401）；ASR/Embedding 检查对应 provider 的 Key 是否齐全 |
 | 启动报「需要配置 ALIYUN_API_KEY」 | `ASR_PROVIDER` 或 `EMBEDDING_PROVIDER` 设成了 `bailian` 但没填 `ALIYUN_API_KEY`；补 Key 或改回 `siliconflow` |
 | 分析中途提示「已达到本次任务预算」 | V4 系列模型推理更慢，调大 `AGENT_MAX_DURATION_MS`（建议 600000）与 `AGENT_MAX_ESTIMATED_TOKENS` |
@@ -306,7 +291,7 @@ docker compose --env-file .env down
 
 ## 基准与指标
 
-仓库内附一份可复现的测量结果（28 次冷路径分析 + 3 项质量实测，未改动产品代码）：
+以下为旧版处理链路的 28 次冷路径基准，用于查看原先的端到端耗时和成本。首版时序分块的对照见 [检索排序与真实媒体评测](docs/benchmark/natural-chunk-evaluation.md)。
 
 | 素材时长 | 样本 | P50 | P95 | Critic 通过率 | 平均成本 |
 | :--- | ---: | ---: | ---: | ---: | ---: |
@@ -314,8 +299,7 @@ docker compose --env-file .env down
 | 5 min | 5 | 178 s | 样本不足 | 2/5 | $0.0076 |
 | 15 min | 3 | 223 s | 样本不足 | 2/3 | $0.0088 |
 
-三条主要结论：耗时几乎与视频长度无关（瓶颈是固定的 4–6 次大模型调用）；
-成本由固定开销主导（`≈ $0.0067 + $0.000133 × 分钟`）；并发重复提交只触发一次分析。
+在这组样片中，固定的模型调用占主要耗时和成本，并发重复提交只触发一次分析。
 
 完整数据、指标定义与复现脚本见 [docs/benchmark](docs/benchmark/README.md)。
 
