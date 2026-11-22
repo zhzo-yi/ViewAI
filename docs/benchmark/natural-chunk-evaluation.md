@@ -104,3 +104,14 @@ mvn '-Dviewai.test.ffmpeg=ffmpeg' "-Dviewai.test.europeOgg=$out/europe.ogg" '-Dt
 ```
 
 可用的替代方案是把整个音轨无损编码成 FLAC。本素材从 45.49 MB 降到 24.71 MB，解码 PCM 校验一致，先前已用评测脚本转写出 106 个句段。生产接入时需让临时上传文件名和 MIME 都与格式匹配。更长文件或不稳定网络可以使用私有 OSS 的分片或断点续传，完成后给 Filetrans 短期签名下载 URL。 [百炼临时存储与限制](https://help.aliyun.com/zh/model-studio/get-temporary-file-url) · [OSS 上传方式](https://www.alibabacloud.com/help/en/oss/user-guide/upload-objects-to-oss/) · [OSS 签名下载](https://www.alibabacloud.com/help/en/oss/user-guide/download-files/)
+
+### 完整录音的页面端到端回归
+
+2026-11-22，从 Chrome 向本地 ViewAI 上传原始 `europe.ogg`，后端使用隔离的 MySQL、Redis、MinIO、RocketMQ 与 Qdrant。页面发出两次分片上传及一次合并请求，均返回 HTTP 200。播放器读取到 `1421.529 s` 的录音，分析提交返回 HTTP 202，后台生成 Filetrans 任务时检查点记录为一次提交。页面在约 184 秒后显示报告，关闭并重新打开浏览器后仍可从资料库打开该报告。
+
+| 操作 | 实际得到的引用 | 点击后的播放器位置 |
+| --- | --- | --- |
+| 分析目标填写「录音如何描述西欧的气候？」并要求引用提到西风和洋流的原句 | `asr-53`，`11:51.860–12:01.120` | `11:51.860` |
+| 在同一报告中追问录音末尾提到的许可证 | `asr-105`，`23:17.640–23:41.180` | `23:17.640` |
+
+两次跳转均通过浏览器的 `seeked` 事件核对，实际播放位置与所点引用的起始时间一致。报告出现重复引用同一语音句段的情况。另发现测试进程能使用 `FFMPEG_DIR` 下的抽轨器，但其 `PATH` 无法执行 `ffprobe`，音轨类型探测走了既有兜底分支。用同一工具目录的 `ffprobe` 单独确认该素材只有音轨。真实服务进程在上传中重启后的恢复，以及不同部署网络下的表现，仍待验证。
